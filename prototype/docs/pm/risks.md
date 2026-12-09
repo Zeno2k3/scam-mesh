@@ -85,6 +85,14 @@ Rủi ro đã ghi nhận nhưng nằm ngoài top 8: hai bản `SignalBus` lệch
 | R18 | Quyết định D6 (cho dùng LLM) đến muộn → làm lại matcher | Kỹ thuật | 1 | 1 | 1 | Interface `ScenarioClassifier`; mặc định keyword | D6 = có sau 15/12 | Backend | Open |
 | R19 | VietQR parse sai mẫu thực tế | Kỹ thuật | 1 | 2 | 2 | Unit test mẫu VietQR giả; lỗi → nhập tay (SM-005 AC3); QR không nằm trong demo-script | — | Backend | Open |
 
+### Cập nhật 09/12 tối — tồn đọng sau SM-044 (SM-9 Done)
+
+| ID | Rủi ro / việc tồn đọng | Loại | I | P | Điểm | Giảm thiểu | Owner (role) | Trạng thái |
+|---|---|---|---|---|---|---|---|---|
+| D-R20 | `redact` còn lọt: chữ số Unicode, dãy ≥ 20 chữ số, dạng `19.03.6543.21.00`, `evil[.]com`. Mô tả tự do không lưu/không phát (ADR) nên chỉ ảnh hưởng màn xem trước; nếu lọt sẽ lộ ở màn hình demo | Kỹ thuật / Privacy | 1 | 2 | 2 | Không dùng các mẫu này trong seed/kịch bản demo; vá regex nếu còn giờ (Should); bổ sung test | Backend | Open (Thấp) |
+| D-R21 | `pnpm pii-scan` chưa gắn CI → có thể hồi quy PII sau khi sửa code | Quy trình | 2 | 1 | 2 | Chạy tay trước G3/freeze (T-QA-6, T-049-8); gắn CI nếu còn giờ | Devops / QA | Open (Thấp) |
+| D-R22 | Khán giả/người đọc hiểu nhầm AC2 (HMAC) đã đầy đủ ở mọi chế độ: chế độ local dùng pepper trong bundle, chỉ minh họa | Uy tín / Privacy | 2 | 1 | 2 | Ghi rõ trong tài liệu demo/pitch; demo chính chạy chế độ server; không khẳng định bảo mật thật ở chế độ local (liên quan R13) | PO + PM | Open (Thấp) |
+
 ### Rủi ro ngoài phạm vi prototype (ghi nhận cho giai đoạn pilot)
 
 - Hợp tác dữ liệu thật với ngân hàng/nhà mạng: cần thỏa thuận xử lý dữ liệu, đánh giá tác động xử lý DLCN theo NĐ 13/2023, có thể cần cơ chế chia sẻ token HMAC giữa các bên.

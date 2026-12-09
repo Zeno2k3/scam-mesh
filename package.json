@@ -8,6 +8,7 @@
   },
   "scripts": {
     "demo": "node scripts/demo.mjs",
+    "pii-scan": "node scripts/pii-scan.mjs",
     "dev": "pnpm -r --parallel --if-present dev",
     "test": "vitest run --passWithNoTests",
     "lint": "eslint .",

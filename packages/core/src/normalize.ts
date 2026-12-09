@@ -18,7 +18,7 @@ export function normalizePhone(value: string): string {
 }
 
 export function normalizeBank(value: string): string {
-  const compact = value.replace(/[\s-]/g, '');
+  const compact = value.replace(/[\s.-]/g, '');
   if (!/^\d{6,19}$/.test(compact)) invalid();
   return compact;
 }

@@ -3,6 +3,11 @@
 > Trạng thái: **v1 — 2026-12-09 — Owner: PM**. Nguồn máy đọc: [jira-issues.json](./jira-issues.json) (cùng nội dung). Kế hoạch: [plan.md — Kế hoạch v3](./plan.md). Story nguồn: [backlog.md v0.3](../product/backlog.md).
 > Jira: project **SM** (team-managed), sprint "SM Sprint 1". **Chưa đẩy lên Jira** — main session đẩy; sau khi tạo, cột "Jira key" (thêm vào bảng) và backlog.md ghi key thật. Không gán người: người dùng (PM/PO) giao task cho cộng sự trên Jira.
 
+## Tiến độ thực hiện (cập nhật 09/12/2026)
+
+- **Done (09/12)**: S-044 ([SM-9](https://quantmforwork.atlassian.net/browse/SM-9)) cùng T-044-1 ([SM-100](https://quantmforwork.atlassian.net/browse/SM-100)), T-044-2 ([SM-106](https://quantmforwork.atlassian.net/browse/SM-106)), T-044-3 ([SM-111](https://quantmforwork.atlassian.net/browse/SM-111)) — đã chuyển Done trên Jira. Ghi chú: AC2 (HMAC) đầy đủ ở chế độ server; chế độ local dùng pepper trong bundle, chỉ minh họa. Chi tiết: [status/2026-12-09-sm9.md](./status/2026-12-09-sm9.md). Code chưa commit tại thời điểm ghi.
+- Bảng dưới không có cột trạng thái; trạng thái thật xem Jira.
+
 ## Quy ước
 
 - **Ref** chỉ dùng trong repo để nối phụ thuộc: `E1…E6` (Epic), `S-0xx` (Story, theo mã nội bộ SM-0xx), `T-0xx-n` (Subtask). Trong Jira: summary **không** bắt đầu bằng mã nội bộ; description ghi "Mã nội bộ: SM-0xx".
