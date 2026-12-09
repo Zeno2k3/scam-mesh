@@ -115,6 +115,11 @@ SM-056 → SM-055 chạy trực tiếp (giữ bản ghi có nhãn, nếu đã c�
 
 T-INFRA-2 (DevOps) · T-INFRA-1 (BE) · T-042-1, T-043-1, T-046-1, T-053-1 (Design) · T-QA-1 (QA) · T-049-1, T-049-3, T-057-2, T-055-0, T-PITCH-1 (PM-PO) · sau T-INFRA-2: T-INFRA-3, T-044-1 · sau T-049-3: T-055-1 (AI).
 
+### v3.11 Tiến độ (cập nhật 09/12 tối)
+
+- **SM-044 / SM-9 — Done 09/12**: T-044-1 (SM-100), T-044-2 (SM-106), T-044-3 (SM-111). AC1, AC3 đạt; AC2 đạt ở chế độ server (HMAC-SHA256, pepper `INDICATOR_PEPPER`), chế độ local chỉ minh họa; AC4 đạt (`pnpm pii-scan` → 0 giá trị thô). Tester độc lập: Đạt. Unblock T-INFRA-4/5, T-045-1, T-042-2, T-043-3, T-049-2, T-049-8. Báo cáo: [status/2026-12-09-sm9.md](./status/2026-12-09-sm9.md).
+- Tồn đọng mức Thấp (không chặn): xem risks.md mục D-R20..D-R22.
+
 ---
 
 # Phụ lục B — Kế hoạch 3 ngày v0.2 (SUPERSEDED 09/12 bởi Kế hoạch v3)
@@ -523,4 +528,5 @@ Quy ước task: `[vai trò] việc (story)`. Mỗi sprint kết thúc bằng de
 
 - **09/12/2026**: Team thực tế **3 người** (người dùng là PM/PO). Người dùng quyết định **giữ nguyên phạm vi** (114 issue trên Jira SM-1…SM-114, 202 giờ ước lượng), không cắt giảm. Rủi ro quá tải (ước lượng > năng lực ~75–80 giờ người) được ghi nhận; thứ tự cắt khẩn cấp nếu trễ vẫn theo backlog §"thứ tự cắt".
 - **09/12/2026**: Agentic AI (SM-20) **không gọi LLM trực tiếp** — dữ liệu và kết quả agent mock theo kịch bản, có nhãn MÔ PHỎNG. Q-AI1 đóng; bỏ SM-49, SM-68, SM-73; rủi ro API key / mạng tại địa điểm cho phần AI không còn áp dụng.
+- **09/12/2026 (tối)**: SM-044 (SM-9) Done. Chốt: tài liệu demo phải nêu rõ AC2 chỉ đầy đủ ở chế độ server (`INDICATOR_PEPPER`); chế độ `?mode=local` dùng pepper trong bundle, chỉ minh họa, không nói là bảo mật thật. Các tồn đọng redact/pii-scan mức Thấp ghi ở risks.md.
 - **09/12/2026**: Người dùng xác nhận A-v031-1: mock agentic AI = kết quả cố định, không có logic gom cụm thật.

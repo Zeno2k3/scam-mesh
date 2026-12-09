@@ -84,8 +84,8 @@ Giờ = ước lượng giờ người tổng (FE+BE+AI+Design+QA) do PO gợi �
 | SM-053 | **Khung điện thoại giả lập + lớp "hệ điều hành" giả** (U4) | Must | Mới | 10 | — | Todo | — |
 | SM-042 | Tra cứu SĐT/STK/link | Must | — | 8 | — | Todo | — |
 | SM-043 | Báo cáo + xem trước ẩn danh | Must | — | 10 | — | Todo | — |
-| SM-044 | Ẩn danh hóa tối thiểu | Must | — | 5 | — | Todo | — |
-| SM-045 | Chấm điểm theo số thiết bị độc lập | Must | — | 3 | — | Todo | — |
+| SM-044 | Ẩn danh hóa tối thiểu | Must | — | 5 | — | **Done 09/12** (AC1–AC4 đạt; AC2 đầy đủ ở chế độ server, xem lưu ý) | SM-9 |
+| SM-045 | Chấm điểm theo số thiết bị độc lập | Must | — | 3 | — | **Done 09/12** (AC1–AC3 đạt; tester độc lập PASS 63/63, không bug; chưa kiểm UI `App.tsx` và E2E Playwright) | SM-10 |
 | SM-046 | Cảnh báo real-time tới mọi thiết bị | Must | Ngoài app → SM-054; AC4 → Should | 10 | — | Todo | — |
 | SM-049 | Seed + reset + trang điều khiển demo | Must | Thêm AC5–AC6 (nút AI/cuộc gọi, seed mới) | 10 | — | Todo | — |
 | SM-048 | Cuộc gọi đến + lớp cảnh báo | **Must** | Lên từ Should #1 (U5) | 8 | — | Todo | — |
@@ -174,6 +174,12 @@ Là đội Scam Mesh, chúng tôi cần không lưu và không log giá trị th
 - AC2: Given lưu indicator, Then dữ liệu lưu chỉ gồm `HMAC-SHA256(secret, type|normalized)` + chuỗi masked (SĐT/STK: 3–4 số cuối; link: chỉ domain); secret nằm ngoài code/DB (biến môi trường), không commit.
 - AC3: Given mô tả tự do chứa SĐT, STK, email hoặc link, Then được thay bằng `[SĐT]`, `[STK]`, `[EMAIL]`, `[LINK]` trước khi lưu.
 - AC4: Given chạy hết demo script, When grep DB/file lưu trữ + toàn bộ log server bằng các giá trị thô trong bộ seed và giá trị đã nhập khi demo, Then 0 kết quả.
+
+**Trạng thái (09/12/2026): Done** — Jira SM-9; subtask T-044-1 = SM-100, T-044-2 = SM-106, T-044-3 = SM-111 (đều Done). Tester độc lập: Đạt. Unit test 52/52, typecheck/lint sạch, Playwright 48/48 (chạy trước lần sửa cuối, cần chạy lại trước G3).
+- AC1, AC3: đạt.
+- AC2: đạt ở **chế độ server** (HMAC-SHA256, pepper đọc từ `INDICATOR_PEPPER`). **Chế độ local** (BroadcastChannel) dùng pepper nằm trong bundle, **chỉ minh họa** — không được coi là bảo mật; không nói là đạt AC2 cho chế độ local.
+- AC4: đạt — `pnpm pii-scan` quét log server, response, luồng SSE và `apps/web/dist` → 0 giá trị thô, có bước tự kiểm (scanner phát hiện được mẫu thô cố ý chèn).
+- Tồn đọng mức Thấp, không chặn demo (POST-DEMO): (1) redact còn lọt chữ số Unicode; (2) dãy ≥ 20 chữ số; (3) dạng `19.03.6543.21.00`; (4) dạng `evil[.]com`; (5) `pii-scan` chưa gắn CI. Mã thay đổi chưa commit tại thời điểm ghi.
 
 ### SM-045 — Chấm điểm đơn giản (Must, S, IN-DEMO)
 Là người dùng, tôi muốn mức rủi ro chỉ tăng khi có nhiều người khác nhau cùng báo cáo, để một báo cáo đơn lẻ (có thể sai) không biến ai đó thành "kẻ lừa đảo".
@@ -339,7 +345,7 @@ Nội dung là lời khuyên phòng tránh chung, dùng cho dữ liệu demo; c�
 ## 6. Definition of Done cho demo
 
 - Toàn bộ Must đạt AC; luồng "A báo cáo SỐ-X → B nhận cảnh báo ≤ 5 giây" chạy **3 lần liên tiếp sau reset** không lỗi, trên đúng thiết bị/trình duyệt sẽ dùng ngày 12/12.
-- SM-044 AC4 đạt (0 giá trị thô trong DB/log).
+- SM-044 AC4 đạt (0 giá trị thô trong DB/log) — **đã đạt 09/12** bằng `pnpm pii-scan`; chạy lại sau code freeze 11/12 trên bản dùng để demo.
 - Có video dự phòng quay toàn bộ demo-script trước tối 11/12.
 - **v0.3**: SM-053, SM-048, SM-054 phần A đạt AC; heads-up hiện ≤ 5 giây trên Máy B khi Scam Mesh ở nền.
 - **v0.3 (nếu làm Should AI)**: mọi thành phần `SIMULATED` có nhãn "MÔ PHỎNG" hiển thị trên màn hình (QA chụp ảnh xác nhận); kịch bản cuộc gọi vô hại không gây cảnh báo (SM-054 AC7); SM-055 đạt AC1–AC5 (v0.3.1: timeline ≤ 20 giây, nhãn MÔ PHỎNG luôn hiển thị, 0 request ra ngoài localhost). *(v0.3, Superseded: "SM-055 có bản ghi của một lần chạy thật trên dữ liệu giả trước 11/12 18:00; payload gửi LLM có 0 giá trị thô (SM-055 AC6)".)*
@@ -582,7 +588,7 @@ Không làm trong prototype; giữ để định hướng sau: phân tích giọ
 |---|---|---|
 | INFRA | [SM-7](https://quantmforwork.atlassian.net/browse/SM-7) | Contract SignalBus + bản local và server Node/SSE trên localhost |
 | SM-041 | [SM-8](https://quantmforwork.atlassian.net/browse/SM-8) | Định danh thiết bị và app 4 tab trong khung điện thoại |
-| SM-044 | [SM-9](https://quantmforwork.atlassian.net/browse/SM-9) | Ẩn danh hóa tối thiểu: chuẩn hóa, HMAC, mask, redact |
+| SM-044 | [SM-9](https://quantmforwork.atlassian.net/browse/SM-9) | Ẩn danh hóa tối thiểu: chuẩn hóa, HMAC, mask, redact — **Done 09/12** (subtask SM-100, SM-106, SM-111) |
 | SM-045 | [SM-10](https://quantmforwork.atlassian.net/browse/SM-10) | Chấm điểm theo số thiết bị báo cáo độc lập |
 | SM-042 | [SM-11](https://quantmforwork.atlassian.net/browse/SM-11) | Tra cứu SĐT/STK/link ra mức rủi ro và hành động khuyến nghị |
 | SM-043 | [SM-12](https://quantmforwork.atlassian.net/browse/SM-12) | Báo cáo lừa đảo với màn xem trước ẩn danh |

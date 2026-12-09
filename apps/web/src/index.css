@@ -1,1 +1,42 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-risk-high: #d92d20;
+  --color-risk-high-bg: #fef3f2;
+  --color-risk-warn: #b54708;
+  --color-risk-warn-bg: #fffaeb;
+  --color-risk-none: #475467;
+  --color-risk-none-bg: #f2f4f7;
+  --color-brand: #1d4ed8;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b0f17;
+  font-family: var(--font-sans);
+}
+
+@keyframes sm-slide-down {
+  from { transform: translateY(-120%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sm-bump {
+  0% { background-color: #fde68a; transform: scale(1.06); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+@keyframes sm-ring {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(34 197 94 / 0.5); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgb(34 197 94 / 0); }
+}
+.sm-slide-down { animation: sm-slide-down 0.3s ease-out; }
+.sm-bump { animation: sm-bump 1.2s ease-out; }
+.sm-ring { animation: sm-ring 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-slide-down, .sm-bump, .sm-ring { animation: none; }
+}
