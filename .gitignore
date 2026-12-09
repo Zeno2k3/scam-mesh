@@ -224,3 +224,9 @@ __marimo__/
 
 .claude/*
 CLAUDE.md
+
+# Node
+node_modules/
+*.tsbuildinfo
+.env.*
+!.env.example

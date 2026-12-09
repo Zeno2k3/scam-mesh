@@ -1,0 +1,15 @@
+import { defineConfig } from '@playwright/test';
+
+// Browser binary: the machine already has a cached Chromium; override with E2E_CHROMIUM=/path/to/chrome.
+const executablePath =
+  process.env.E2E_CHROMIUM ?? `${process.env.HOME}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
+
+export default defineConfig({
+  testDir: './specs',
+  globalSetup: './global-setup.ts',
+  workers: 1,
+  fullyParallel: false,
+  timeout: 90_000,
+  reporter: [['list']],
+  use: { launchOptions: { executablePath, args: ['--no-sandbox'] } },
+});
