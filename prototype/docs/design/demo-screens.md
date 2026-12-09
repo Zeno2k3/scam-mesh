@@ -93,3 +93,152 @@ Bản tối thiểu: Reset · Mô phỏng 1 báo cáo cộng đồng cho SỐ-X 
 4. Nút "Dùng số đang gọi" khi báo cáo sau cuộc gọi (contract §9.5); hiện bắt nhập lại số.
 5. Lời khuyên chung 3 dòng cho số `UNKNOWN` / kịch bản `OTHER` (contract §9.2) cũng được dùng làm 3 hành động trên lớp phủ đỏ DANGER.
 6. Icon, màu thương hiệu, font: đang dùng emoji và font hệ thống; chưa có bộ icon.
+
+---
+
+# Phụ lục A — Spec chi tiết theo subtask Jira (bổ sung theo review PR #6)
+
+> Bổ sung theo yêu cầu reviewer: spec cho khung điện thoại, màn hình chính giả, heads-up, khay thông báo, `foregroundApp`, cỡ chữ máy chiếu (SM-89, SM-95, SM-101, SM-15) và copy + trạng thái heads-up / lớp hệ thống trên màn cuộc gọi (SM-87, SM-16). Giá trị lấy từ code đang chạy; nguồn là các file trong `apps/web/src/phone`.
+
+## A1. Bố cục và kích thước khung (SM-89, SM-95)
+
+```
+ ┌──────────── cửa sổ trình duyệt ─────────────┐
+ │        [ nhãn thiết bị — ?label= ]  32 px     │  ← ngoài màn hình điện thoại
+ │   ┌────────────────────────────────┐          │
+ │   │ 21:11     (o)        ▂▄▆  ▮  ● │ 44 px    │  ← thanh trạng thái, bấm = mở khay
+ │   │                                │          │
+ │   │        màn hình app / OS       │ 820 px   │
+ │   │                                │          │
+ │   │          ━━━━━━━━  (Home)      │ 28 px    │  ← thanh Home
+ │   └────────────────────────────────┘          │
+ │      Giả lập điện thoại trên web              │  ← chú thích dưới khung
+ └───────────────────────────────────────────────┘
+```
+
+| Thành phần | Giá trị đang dùng |
+|---|---|
+| Khung (gồm viền) | 390 × 820 px, viền 10 px màu `#262626`, bo 52 px; màn hình bên trong bo 42 px |
+| Vùng thiết kế tổng | 410 × 880 px (khung + hàng nhãn 32 px + chú thích) |
+| Co giãn | `scale = min(1,5; rộng cửa sổ / 410; cao cửa sổ / 880)`; không bao giờ có thanh cuộn |
+| Hai cửa sổ cạnh nhau | Mỗi cửa sổ một khung độc lập, căn giữa; máy chiếu 1920 × 1080 chia đôi → mỗi cửa sổ ≈ 960 × 1000 → scale ≈ 1,14 |
+| Nhãn thiết bị | Phía **trên** khung, ngoài màn hình điện thoại; chỉ hiện khi có `?label=`; chữ 18 px đậm |
+| Chú thích dưới khung | "Giả lập điện thoại trên web", 14 px |
+| Thanh trạng thái | Cao 44 px: giờ (trái, cập nhật mỗi 15 giây), lỗ camera 24 px (giữa), sóng + pin + chấm đỏ khi có thông báo (phải) |
+| Màu chữ thanh trạng thái | Trắng khi màn hình chính hoặc cuộc gọi; đen khi trong app hoặc app giả |
+| Thanh Home | Cao 28 px, vạch 144 × 6 px; vạch trắng trên màn tối, xám đậm trên màn sáng |
+
+**Thứ tự lớp (z-index, từ dưới lên)**: màn hình app/OS (0) → màn cuộc gọi (20) → popup trong app (30) → thanh trạng thái (35) → lỗ camera (36) → heads-up (40) → khay thông báo (42) → thanh Home (45). Lớp cảnh báo đỏ trên cuộc gọi nằm **bên trong** màn cuộc gọi (z-10 trong lớp 20) nên vẫn dưới thanh trạng thái.
+
+## A2. Màn hình chính giả và `foregroundApp` (SM-101)
+
+Màn hình chính: nền gradient chàm → xám than; lưới 4 cột, cách lề 24 px, ô icon 56 × 56 px bo 16 px; nhãn 12 → **13 px** trắng bên dưới.
+
+| Icon | Màu nền | Hành vi |
+|---|---|---|
+| Scam Mesh | Trắng, biểu tượng khiên | Mở app (`foregroundApp = scam-mesh`); huy hiệu đỏ là số cảnh báo chưa đọc |
+| Điện thoại, Tin nhắn, Ngân hàng, Ảnh | Xanh lá, xanh dương, cam, hồng | Mở màn "Ứng dụng giả" (`other-app`); không có chức năng |
+
+Chuyển trạng thái `foregroundApp` (nguồn: `hooks/useOs.ts`):
+
+| Từ → | Sự kiện | Kết quả |
+|---|---|---|
+| `home` → `scam-mesh` / `other-app` | Bấm icon | Mở app tương ứng |
+| bất kỳ → `home` | Bấm thanh Home | Về màn hình chính; cuộc gọi đang nghe thì xuống nền (vẫn chạy) |
+| bất kỳ → `call` | Có cuộc gọi đến, hoặc bấm nút xanh "Đang gọi · số" | Màn cuộc gọi ở trước |
+| `call` (đổ chuông) | Bấm Home | **Bỏ qua** — cuộc gọi đến không vuốt bỏ được |
+| bất kỳ | Thanh Home khi khay đang mở | Chỉ đóng khay, chưa về màn hình chính |
+
+Sau khi **Reset** từ trang điều khiển: về màn hình chính, xóa khay, xóa cuộc gọi, về tab Tra cứu.
+
+## A3. Heads-up notification (SM-89, SM-87)
+
+| Thuộc tính | Giá trị |
+|---|---|
+| Vị trí | Cách đỉnh 48 px, cách hai bên 12 px, bo 16 px, nền `neutral-900` 95 % |
+| Xuất hiện | Trượt từ trên xuống, 0,3 giây (tắt hiệu ứng khi hệ điều hành bật "giảm chuyển động") |
+| Tự thu | Sau **8 giây** thì ẩn khỏi màn hình nhưng **vẫn nằm trong khay** |
+| Chiều cao | Tự co theo nội dung (≈ 112 px với 2 dòng nội dung) |
+| Cỡ chữ | Hàng đầu 14 px, tiêu đề 16 px đậm, nội dung 14 px |
+
+**Copy (đúng chữ):**
+
+| Phần | Nội dung |
+|---|---|
+| Hàng đầu | `[khiên] Scam Mesh · bây giờ` — bên phải: `Mô phỏng thông báo HĐH` |
+| Tiêu đề (cảnh báo cộng đồng) | **Cảnh báo lừa đảo mới** |
+| Nội dung | `<giá trị đã che> — <tên kịch bản>`, ví dụ `09x xxx x001 — Giả danh công an / cơ quan nhà nước` |
+| Tiêu đề (sau cuộc gọi đáng ngờ) | **Bạn vừa kết thúc một cuộc gọi đáng ngờ** |
+| Nội dung | Báo cáo số này? |
+
+**Trạng thái và quy tắc:**
+
+| Tình huống | Hành vi |
+|---|---|
+| Cảnh báo tới khi máy ở `home` hoặc `other-app` | Hiện heads-up + thêm vào khay + tăng số chưa đọc |
+| Cảnh báo tới khi đang trong app | **Không** heads-up; hiện popup trong app (A5); không thêm vào khay |
+| Cảnh báo tới khi đang gọi (`call`) | Không heads-up; chỉ thêm vào khay |
+| Máy vừa gửi báo cáo kích hoạt | Không hiện gì |
+| Bấm heads-up | Mở Scam Mesh ở tab Cảnh báo, thẻ cảnh báo được viền đỏ; thông báo bị gỡ khỏi khay |
+| Heads-up đang hiện, có cảnh báo mới | Heads-up thay bằng cảnh báo mới; cảnh báo cũ vẫn trong khay |
+| Mở khay, có cuộc gọi đến, hoặc vào app | Heads-up ẩn ngay |
+| Cùng một cảnh báo | Chỉ hiện **một lần** (khử trùng theo `Alert.id`) |
+
+## A4. Khay thông báo (SM-89, SM-101)
+
+Mở bằng cách bấm thanh trạng thái; nền tối phủ toàn màn hình (95 %), trượt từ trên xuống. Gồm: tiêu đề "Thông báo" (18 px đậm), nút "Xóa tất cả", danh sách thẻ, nút "Đóng" ở đáy. Mỗi thẻ: `Scam Mesh · hh:mm`, tiêu đề đậm, nội dung; bấm thẻ = mở chi tiết giống bấm heads-up. Rỗng: "Không có thông báo". Mới nhất trên cùng; đóng bằng nút "Đóng" hoặc thanh Home.
+
+## A5. Popup cảnh báo trong app (SM-28)
+
+Lớp phủ giữa màn hình, nền đen 50 %, thẻ trắng bo 24 px. Xếp hàng: hiện cảnh báo đầu hàng đợi, ghi "+N cảnh báo khác". Rời khỏi app thì hàng đợi bị xóa (cảnh báo vẫn có ở tab Cảnh báo, có huy hiệu chưa đọc).
+
+## A6. Lớp hệ thống trên màn cuộc gọi — copy và trạng thái (SM-87, SM-56)
+
+Màn cuộc gọi do "hệ điều hành" giả vẽ; lớp cảnh báo thuộc Scam Mesh nằm **trên** giao diện cuộc gọi, có nhãn nguồn. Mỗi lớp luôn có hai nhãn: `Scam Mesh` và `Mô phỏng thông báo HĐH` (13 px).
+
+| Trạng thái cuộc gọi | Mức số gọi | Hiển thị |
+|---|---|---|
+| Đổ chuông | `UNKNOWN` | Màn cuộc gọi thường |
+| Đổ chuông | `SUSPICIOUS` | Dải vàng **Nghi ngờ: số này có báo cáo từ cộng đồng** |
+| Đổ chuông | `HIGH_RISK` | Lớp đỏ toàn màn hình (copy bên dưới), nút **Từ chối** (trắng, lớn) và **Vẫn nghe** (viền) |
+| Đang nghe | `HIGH_RISK` | Dải đỏ **Số này được cộng đồng báo cáo có dấu hiệu lừa đảo**, không phủ toàn màn hình |
+| Đang nghe | `UNKNOWN`, điểm `WARN` | Dải vàng **Cuộc gọi có dấu hiệu lừa đảo** + tối đa 2 lý do; nút Kết thúc không bị che |
+| Đang nghe | `UNKNOWN`, điểm `DANGER` | Lớp đỏ toàn màn hình, **một lần mỗi cuộc gọi** (copy bên dưới) |
+
+**Lớp đỏ cho số cộng đồng báo cáo (`HIGH_RISK`, đúng AC SM-048 AC2):**
+- Tiêu đề (28 px đậm): **Cảnh báo: số này được cộng đồng báo cáo lừa đảo — `<kịch bản>`.**
+- Phụ (18 px): Đây là mẫu lừa đảo đang lan rộng. Không chuyển tiền, không cài ứng dụng theo yêu cầu.
+- Dưới: số đã che.
+- Nút: **Từ chối** (chính) · Vẫn nghe (phụ).
+
+**Lớp đỏ khi đang gọi (`DANGER`, đúng AC SM-054 AC5):**
+- Tiêu đề: **Có thể bạn đang bị lừa đảo**
+- Tối đa 3 lý do (gạch đầu dòng, mạnh nhất trước), 3 hành động chung (xem §7.5), chú thích "Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng".
+- Nút: **Kết thúc cuộc gọi** (chính) · Tôi hiểu, tiếp tục (phụ). Không tự cúp máy.
+
+**Câu lý do (tiếng Việt, tối đa 3, mạnh nhất trước):** Số lạ, chưa có trong danh bạ · Số này đã được cộng đồng báo cáo · Cuộc gọi kéo dài từ số lạ · Người gọi tự xưng cơ quan chức năng và đe dọa · Người gọi yêu cầu giữ bí mật · Người gọi giục chuyển tiền gấp · Người gọi yêu cầu cài ứng dụng · Người gọi yêu cầu đọc mã OTP · Nội dung khớp mẫu lừa đảo đang lan rộng · Giọng nói có dấu hiệu tổng hợp (mô phỏng).
+
+**Quy tắc an toàn:** ngôn ngữ trung lập ("có dấu hiệu", không "đây là lừa đảo"); không tự cúp máy; luôn có lựa chọn tiếp tục; tối đa 1 lớp phủ toàn màn hình mỗi cuộc gọi.
+
+## A7. Cỡ chữ cho máy chiếu (SM-89)
+
+| Loại chữ | Cỡ trong thiết kế | Hiển thị ở scale 1,14 (cửa sổ 960 × 1000) |
+|---|---|---|
+| Chữ nhỏ nhất (nhãn "Mô phỏng…", thanh điều hướng, số báo cáo) | 13 px | ≈ 14,8 px |
+| Nội dung | 14–17 px | ≈ 16–19 px |
+| Tiêu đề màn | 24 px | ≈ 27 px |
+| Số cuộc gọi, tiêu đề lớp đỏ | 28–34 px | ≈ 32–39 px |
+
+Có test tự động (`phone/minFont.test.ts`) chặn chữ nhỏ hơn 13 px. **Chưa kiểm trên máy chiếu thật**; nếu nhỏ, tăng sàn lên 14–16 px (đổi hằng ở một chỗ cho `text-[13px]` và `text-sm`).
+
+## A8. Truy vết subtask Jira → nội dung spec
+
+| Jira | Nội dung | Phần spec | Mã nguồn |
+|---|---|---|---|
+| SM-15 (SM-053) | Khung + lớp HĐH giả | §1, A1–A4 | `phone/PhoneFrame.tsx`, `HomeScreen.tsx`, `hooks/useOs.ts` |
+| SM-89 | Spec khung, màn hình chính, heads-up, khay, cỡ chữ | A1–A4, A7 | — |
+| SM-95 | Khung thiết bị, thanh trạng thái, bố cục 2 cửa sổ, nhãn | A1 | `phone/PhoneFrame.tsx`, `hooks/useFitScale.ts` |
+| SM-101 | Màn hình chính, Home, `foregroundApp`, khay | A2, A4 | `phone/HomeScreen.tsx`, `hooks/useOs.ts`, `phone/NotificationTray.tsx` |
+| SM-16 (SM-054A) | Cảnh báo ngoài app | §2, A3, A6 | `phone/HeadsUp.tsx`, `util/routing.ts`, `phone/PhoneApp.tsx` |
+| SM-87 | Copy và trạng thái heads-up, lớp hệ thống trên cuộc gọi | A3, A6 | `phone/HeadsUp.tsx`, `phone/CallScreen.tsx` |
+| SM-105 | QA SM-16 AC1–AC3 ở local và server | — | Báo cáo [sm16-test-report.md](../qa/sm16-test-report.md) |
