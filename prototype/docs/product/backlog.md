@@ -85,7 +85,7 @@ Giờ = ước lượng giờ người tổng (FE+BE+AI+Design+QA) do PO gợi �
 | SM-042 | Tra cứu SĐT/STK/link | Must | — | 8 | — | Todo | — |
 | SM-043 | Báo cáo + xem trước ẩn danh | Must | — | 10 | — | Todo | — |
 | SM-044 | Ẩn danh hóa tối thiểu | Must | — | 5 | — | **Done 09/12** (AC1–AC4 đạt; AC2 đầy đủ ở chế độ server, xem lưu ý) | SM-9 |
-| SM-045 | Chấm điểm theo số thiết bị độc lập | Must | — | 3 | — | Todo | — |
+| SM-045 | Chấm điểm theo số thiết bị độc lập | Must | — | 3 | — | **Done 09/12** (AC1–AC3 đạt; tester độc lập PASS 63/63, không bug; chưa kiểm UI `App.tsx` và E2E Playwright) | SM-10 |
 | SM-046 | Cảnh báo real-time tới mọi thiết bị | Must | Ngoài app → SM-054; AC4 → Should | 10 | — | Todo | — |
 | SM-049 | Seed + reset + trang điều khiển demo | Must | Thêm AC5–AC6 (nút AI/cuộc gọi, seed mới) | 10 | — | Todo | — |
 | SM-048 | Cuộc gọi đến + lớp cảnh báo | **Must** | Lên từ Should #1 (U5) | 8 | — | Todo | — |

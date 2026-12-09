@@ -6,6 +6,7 @@
 ## Tiến độ thực hiện (cập nhật 09/12/2026)
 
 - **Done (09/12)**: S-044 ([SM-9](https://quantmforwork.atlassian.net/browse/SM-9)) cùng T-044-1 ([SM-100](https://quantmforwork.atlassian.net/browse/SM-100)), T-044-2 ([SM-106](https://quantmforwork.atlassian.net/browse/SM-106)), T-044-3 ([SM-111](https://quantmforwork.atlassian.net/browse/SM-111)) — đã chuyển Done trên Jira. Ghi chú: AC2 (HMAC) đầy đủ ở chế độ server; chế độ local dùng pepper trong bundle, chỉ minh họa. Chi tiết: [status/2026-12-09-sm9.md](./status/2026-12-09-sm9.md). Code chưa commit tại thời điểm ghi.
+- **Done (09/12)**: S-045 ([SM-10](https://quantmforwork.atlassian.net/browse/SM-10)) — `score`/`crossesAlert` trong `packages/core`, unit test AC1–AC3 + trùng deviceId (`packages/core/src/score.test.ts`). Tester độc lập: PASS, 63/63 test, không bug ([qa/sm10-test-report.md](../qa/sm10-test-report.md)). Chưa kiểm: UI `App.tsx` và E2E Playwright. Code chưa commit.
 - Bảng dưới không có cột trạng thái; trạng thái thật xem Jira.
 
 ## Quy ước
