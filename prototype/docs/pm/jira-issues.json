@@ -1,0 +1,1959 @@
+[
+  {
+    "jiraKey": "SM-1",
+    "ref": "E1",
+    "type": "Epic",
+    "summary": "Nền tảng demo: contract, core ẩn danh hóa, SignalBus, server localhost",
+    "labels": [
+      "must"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mục tiêu:** Contract `SignalBus`, `packages/core` (chuẩn hóa, HMAC, mask, redact, chấm điểm), bản local BroadcastChannel (ngày 1) và server Node + SSE (ngày 2), chạy chỉ trên localhost (có thể docker compose). Quyết định: ADR-0002 Accepted (U1, U3).\n\n**Tài liệu:** `prototype/docs/architecture/adr/0002-demo-3-day-stack.md`, kế hoạch `prototype/docs/pm/plan.md` (Kế hoạch v3)."
+  },
+  {
+    "jiraKey": "SM-2",
+    "ref": "E2",
+    "type": "Epic",
+    "summary": "Khung điện thoại giả lập, cuộc gọi và cảnh báo ngoài app",
+    "labels": [
+      "must"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mục tiêu:** Khung điện thoại + lớp \"hệ điều hành\" giả (U4), cuộc gọi đến mô phỏng, cảnh báo ngoài app dạng heads-up / lớp phủ trên màn cuộc gọi (U5). Story: SM-053, SM-054 (A, B), SM-048.\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, kế hoạch `prototype/docs/pm/plan.md` (Kế hoạch v3)."
+  },
+  {
+    "jiraKey": "SM-3",
+    "ref": "E3",
+    "type": "Epic",
+    "summary": "Tra cứu, báo cáo ẩn danh và cảnh báo cộng đồng",
+    "labels": [
+      "must"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mục tiêu:** Luồng lõi của câu chuyện: tra cứu → báo cáo ẩn danh → cảnh báo real-time tới mọi thiết bị → feed đang lan rộng. Story: SM-041, SM-042, SM-043, SM-046, SM-047.\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, kế hoạch `prototype/docs/pm/plan.md` (Kế hoạch v3)."
+  },
+  {
+    "jiraKey": "SM-4",
+    "ref": "E4",
+    "type": "Epic",
+    "summary": "AI trong demo: hành vi, kịch bản mới, deepfake (trung thực)",
+    "labels": [
+      "must"
+    ],
+    "priority": "Medium",
+    "dependsOn": [],
+    "description": "**Mục tiêu:** Ba năng lực AI ở mức trung thực: SM-057 luật hành vi v0 (`AI-RULES`, tín hiệu mô phỏng), SM-055 agentic AI phát hiện kịch bản mới (`AI-REAL` trên dữ liệu giả + bản ghi dự phòng), SM-056 deepfake (`SIMULATED`, nhãn MÔ PHỎNG). Không trình bày phần mô phỏng như thật. Dữ liệu gửi LLM ngoài chỉ là dữ liệu giả đã redact.\n\n**Tài liệu:** `prototype/docs/product/backlog.md §0.1`, kế hoạch `prototype/docs/pm/plan.md` (Kế hoạch v3)."
+  },
+  {
+    "jiraKey": "SM-5",
+    "ref": "E5",
+    "type": "Epic",
+    "summary": "Dữ liệu giả, reset và trang điều khiển demo",
+    "labels": [
+      "must"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mục tiêu:** Seed dữ liệu giả (SỐ-X, SỐ-W, STK-Y, LINK-Z, báo cáo \"Khác\"), Reset ≤ 10 s, trang điều khiển ẩn cho người hỗ trợ. Story: SM-049.\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, kế hoạch `prototype/docs/pm/plan.md` (Kế hoạch v3)."
+  },
+  {
+    "jiraKey": "SM-6",
+    "ref": "E6",
+    "type": "Epic",
+    "summary": "Pitch, nghiệm thu QA, tổng duyệt và video dự phòng",
+    "labels": [
+      "must"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mục tiêu:** Checklist nghiệm thu, E2E theo demo-script v0.3, cổng go/no-go, slide, tổng duyệt ×3, video dự phòng. Code freeze 11/12 14:00.\n\n**Tài liệu:** `prototype/docs/product/demo-script.md`, kế hoạch `prototype/docs/pm/plan.md` (Kế hoạch v3)."
+  },
+  {
+    "jiraKey": "SM-7",
+    "ref": "S-INFRA",
+    "type": "Story",
+    "summary": "Contract SignalBus + bản local và server Node/SSE trên localhost",
+    "parentRef": "E1",
+    "labels": [
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Mục tiêu:** Hai bản cài `SignalBus` (local BroadcastChannel, remote fetch+SSE) cùng hành vi; chạy bằng 1 lệnh trên laptop demo.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- Given contract v0, When FE và BE làm song song, Then không cần đổi shape dữ liệu sau G1\n- Given server chạy localhost, When máy A báo cáo, Then máy B nhận qua SSE ≤ 5 s\n- Given server lỗi, When mở `?mode=local`, Then kịch bản chạy y hệt (bậc lùi G2)\n- Không deploy, không tunnel, không cloud (U3)\n\n**Tài liệu:** `prototype/docs/architecture/adr/0002-demo-3-day-stack.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-8",
+    "ref": "S-041",
+    "type": "Story",
+    "summary": "Định danh thiết bị và app 4 tab trong khung điện thoại",
+    "parentRef": "E3",
+    "labels": [
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-041\n\n**Mục tiêu:** App tiếng Việt có 4 tab, `deviceId` ngẫu nhiên, nhãn thiết bị qua URL.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: mở trên laptop demo → thấy 4 tab Tra cứu · Báo cáo · Đang lan rộng · Cảnh báo\n- AC3: lần đầu sinh deviceId, mở lại giữ nguyên; 2 trình duyệt = 2 thiết bị\n- AC4: nhãn thiết bị qua tham số URL\n- AC2 Superseded bởi SM-053\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-9",
+    "ref": "S-044",
+    "type": "Story",
+    "summary": "Ẩn danh hóa tối thiểu: chuẩn hóa, HMAC, mask, redact",
+    "parentRef": "E1",
+    "labels": [
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-044\n\n**Mục tiêu:** Không lưu/log giá trị thô SĐT/STK/link (NĐ 13/2023).\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: 3 dạng SĐT → cùng E.164; STK bỏ khoảng trắng; URL chuẩn hóa\n- AC2: chỉ lưu HMAC + masked; secret trong env\n- AC3: mô tả tự do redact [SĐT]/[STK]/[EMAIL]/[LINK]\n- AC4: grep giá trị thô trong store/log sau demo = 0\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-10",
+    "ref": "S-045",
+    "type": "Story",
+    "summary": "Chấm điểm theo số thiết bị báo cáo độc lập",
+    "parentRef": "E1",
+    "labels": [
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-045\n\n**Mục tiêu:** Mức rủi ro chỉ tăng khi nhiều thiết bị khác nhau báo cáo.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: thiết bị thứ 3 báo cáo → HIGH_RISK, phát đúng 1 cảnh báo\n- AC2: thiết bị thứ 4 → không phát lại\n- AC3: báo cáo đầu tiên → SUSPICIOUS, không phát\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-11",
+    "ref": "S-042",
+    "type": "Story",
+    "summary": "Tra cứu SĐT/STK/link ra mức rủi ro và hành động khuyến nghị",
+    "parentRef": "E3",
+    "labels": [
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-042\n\n**Mục tiêu:** Người dùng dán giá trị → biết mức rủi ro + 3 hành động.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: kết quả ≤ 1 s\n- AC2/AC3: huy hiệu đỏ/vàng, giá trị che, kịch bản, khoảng số báo cáo, 3 hành động\n- AC4: chưa có dữ liệu → \"Chưa có báo cáo…\", không bao giờ ghi \"An toàn\"\n- AC5: ngôn ngữ trung lập\n- AC6: 3 dạng SĐT cùng kết quả; AC7: lỗi định dạng báo tại chỗ\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-12",
+    "ref": "S-043",
+    "type": "Story",
+    "summary": "Báo cáo lừa đảo với màn xem trước ẩn danh",
+    "parentRef": "E3",
+    "labels": [
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-043\n\n**Mục tiêu:** Báo cáo < 30 s, thấy rõ cái gì được chia sẻ / không bao giờ chia sẻ.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: chọn loại, giá trị, kịch bản → bật \"Xem trước\"\n- AC2: màn xem trước có mô tả đã redact\n- AC3: gửi → ≤ 2 s màn cảm ơn + \"Đã cảnh báo N thiết bị\" (N thật)\n- AC4: báo trùng không tăng đếm; AC5: lỗi tại trường\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-13",
+    "ref": "S-046",
+    "type": "Story",
+    "summary": "Cảnh báo gần real-time tới mọi thiết bị đang mở app",
+    "parentRef": "E3",
+    "labels": [
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-046\n\n**Mục tiêu:** Máy A báo cáo làm X lên HIGH_RISK → mọi thiết bị khác nhận cảnh báo ≤ 5 s.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: ≤ 5 s, 10/10 lần trên laptop demo\n- AC2: popup có giá trị masked, kịch bản, 3 hành động, \"nhận sau x,x giây\"\n- AC3: tab Cảnh báo lưu 24h\n- AC4 (Should): tự nối lại + bù cảnh báo lỡ\n- AC5: ≥ 2 thiết bị cùng nhận\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-14",
+    "ref": "S-047",
+    "type": "Story",
+    "summary": "Feed \"Kịch bản đang lan rộng\" cập nhật trực tiếp",
+    "parentRef": "E3",
+    "labels": [
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-047\n\n**Mục tiêu:** Hiện 5 kịch bản đang lan và là nơi hiện thẻ kịch bản AI (SM-055).\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: 5 thẻ sắp theo số báo cáo 24h, 3 dấu hiệu, 3 hành động\n- AC2: báo cáo mới → số đếm tăng ≤ 5 s trên mọi máy\n- AC3: nhãn \"Đang lan rộng\" theo ngưỡng N\n- Thẻ AI không hiển thị lẫn như kịch bản đã kiểm duyệt\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-15",
+    "ref": "S-053",
+    "type": "Story",
+    "summary": "Khung điện thoại giả lập và lớp \"hệ điều hành\" giả",
+    "parentRef": "E2",
+    "labels": [
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-053\n\n**Mục tiêu:** Mỗi cửa sổ là 1 khung điện thoại dọc; có màn hình chính, Home, khay thông báo, trạng thái `foregroundApp`.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: 1 khung căn giữa, 2 cửa sổ chia đôi máy chiếu vẫn trọn khung, chữ đọc được từ cuối phòng\n- AC2: màn hình chính giả + icon app trung tính; Home đưa app về nền\n- AC3: foregroundApp ∈ {home, scam-mesh, other-app, call} + khay thông báo\n- AC4: nhãn thiết bị phía trên khung; AC5: overlay không làm nhảy layout\n- Chữ nhỏ \"Giả lập điện thoại trên web\"\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-16",
+    "ref": "S-054A",
+    "type": "Story",
+    "summary": "Cảnh báo ngoài app: heads-up và lớp hệ thống trên màn cuộc gọi",
+    "parentRef": "E2",
+    "labels": [
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-054 (phần A)\n\n**Mục tiêu:** Cảnh báo cả khi người dùng không mở Scam Mesh (mô phỏng cấp hệ điều hành).\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: ở home/other-app → heads-up ≤ 5 s, thu vào khay, bấm mở chi tiết\n- AC2: đang ở Scam Mesh → popup trong app, không trùng\n- AC3: cuộc gọi từ số HIGH_RISK → lớp cảnh báo nằm trên màn cuộc gọi, nguồn \"Scam Mesh\"\n- Nhãn \"Mô phỏng thông báo hệ điều hành\"\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-17",
+    "ref": "S-048",
+    "type": "Story",
+    "summary": "Mô phỏng cuộc gọi đến có lớp cảnh báo đỏ",
+    "parentRef": "E2",
+    "labels": [
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-048\n\n**Mục tiêu:** Số bị cộng đồng gắn cờ gọi tới → lớp đỏ trên màn cuộc gọi; \"Vẫn nghe\" → trạng thái đang gọi cho SM-054B/SM-057.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: nút điều khiển → màn cuộc gọi đến ≤ 3 s\n- AC2: HIGH_RISK → lớp đỏ + Từ chối / Vẫn nghe\n- AC3: chưa HIGH_RISK → bình thường hoặc vàng (trước/sau)\n- AC4: Từ chối → thẻ \"Bạn vừa tránh…\"\n- AC5: nhãn \"Mô phỏng\"; màn đang gọi có số masked, đồng hồ, nút kết thúc\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-18",
+    "ref": "S-054B",
+    "type": "Story",
+    "summary": "Cảnh báo leo thang khi đang trong cuộc gọi với số mới",
+    "parentRef": "E2",
+    "labels": [
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-054 (phần B)\n\n**Mục tiêu:** Khi đang nghe số UNKNOWN mà hành vi lộ dấu hiệu lừa → banner vàng rồi lớp phủ đỏ.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC4: WARN → banner vàng + 1–2 lý do, không che nút kết thúc\n- AC5: DANGER → lớp phủ đỏ ≤ 2 s, Kết thúc / Tôi hiểu, tiếp tục\n- AC6: kết thúc → notification \"Báo cáo số này?\" → SM-043 điền sẵn\n- AC7: kịch bản vô hại → không banner, không lớp phủ\n- Không tự cúp máy; tối đa 1 lớp phủ/cuộc gọi\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-19",
+    "ref": "S-057",
+    "type": "Story",
+    "summary": "Đánh giá hành vi trong cuộc gọi v0 (luật có trọng số)",
+    "parentRef": "E4",
+    "labels": [
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-057\n\n**Mục tiêu:** `BehaviorRiskModel.score(signals)` chạy thật trên client; tín hiệu đầu vào mô phỏng. Không gọi là deep learning.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: 3 tín hiệu lừa → WARN ở tín hiệu 2, DANGER ở tín hiệu 3\n- AC2: reasons tiếng Việt, tối đa 3\n- AC3: kịch bản vô hại không vượt WARN\n- AC4: ≥ 6 unit test chạy bằng 1 lệnh; AC5: UI chỉ gọi interface\n- Nhãn \"Đánh giá hành vi (luật v0)\" + \"Tín hiệu cuộc gọi: mô phỏng\"\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-20",
+    "ref": "S-055",
+    "type": "Story",
+    "summary": "Agentic AI phát hiện phương thức lừa đảo mới từ báo cáo ẩn danh",
+    "parentRef": "E4",
+    "labels": [
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-055\n\n**Mục tiêu:** Workflow nhiều bước gọi LLM thật trên 15–25 báo cáo giả đã redact → 1 kịch bản mới ở trạng thái AI_PROPOSED, chờ duyệt; bản ghi dự phòng có nhãn.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: ≤ 60 s, đúng 1 kịch bản mới, ≥ 5 báo cáo bằng chứng\n- AC2: hiện các bước thật của lần chạy\n- AC3: thẻ \"AI đề xuất · chờ kiểm duyệt\" trên mọi máy ≤ 5 s; duyệt → \"đã kiểm duyệt\"\n- AC4: dưới ngưỡng/trùng → không tạo; AC5: lỗi/thiếu key/> 60 s → bản ghi có nhãn thời điểm\n- AC6: grep payload = 0 PII; AC7: chống prompt injection\n- Phụ thuộc Q-AI1 (nhà cung cấp LLM + API key) — xem nhánh dự phòng\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-21",
+    "ref": "S-056",
+    "type": "Story",
+    "summary": "Deepfake giọng nói: interface và mô phỏng có nhãn MÔ PHỎNG",
+    "parentRef": "E4",
+    "labels": [
+      "should",
+      "day3"
+    ],
+    "priority": "Low",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-056\n\n**Mục tiêu:** Interface `DeepfakeDetector` + bản simulated; không chạy mô hình DL thật trước 12/12.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: nút \"giọng tổng hợp\" → chỉ báo xx% + nhãn MÔ PHỎNG đọc được trên máy chiếu\n- AC2: simulated=true thì không tắt được nhãn\n- AC3: điểm vào SM-057 như tín hiệu DEEPFAKE_SCORE\n- AC4: ghi chú kỹ thuật hướng mô hình thật (license, tiếng Việt cần kiểm chứng)\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-22",
+    "ref": "S-049",
+    "type": "Story",
+    "summary": "Seed dữ liệu giả, Reset và trang điều khiển demo",
+    "parentRef": "E5",
+    "labels": [
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-049\n\n**Mục tiêu:** Dữ liệu dựng sẵn + Reset ≤ 10 s + trang điều khiển ẩn để demo lặp lại giống hệt.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- AC1: seed SỐ-X (2 thiết bị, SUSPICIOUS), STK-Y, LINK-Z HIGH_RISK, 10–20 giá trị, UNKNOWN\n- AC2: Reset ≤ 10 s, thiết bị tự làm mới\n- AC3: mô phỏng báo cáo SỐ-X, gọi SỐ-X\n- AC4: giá trị thô không có trong log\n- AC5: nút SỐ-W, tín hiệu cuộc gọi, giọng tổng hợp, chạy/duyệt AI; AC6: seed SỐ-W + báo cáo \"Khác\" + 2 kịch bản tín hiệu\n\n**Tài liệu:** `prototype/docs/product/backlog.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-23",
+    "ref": "S-QA",
+    "type": "Story",
+    "summary": "Nghiệm thu end-to-end và cổng go/no-go",
+    "parentRef": "E6",
+    "labels": [
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Mục tiêu:** Mọi AC Must pass, E2E theo demo-script v0.3, PII = 0, quyết định ở mỗi cổng được ghi vào status.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- Checklist có dòng cho mọi AC Must/Should, cả 2 chế độ\n- G3: cảnh 3–6 chạy 3 lần liên tiếp sau Reset\n- Sau code freeze: cảnh 3–8 + quét PII = 0\n\n**Tài liệu:** `prototype/docs/pm/plan.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-24",
+    "ref": "S-PITCH",
+    "type": "Story",
+    "summary": "Slide pitch, tổng duyệt ×3 và video dự phòng",
+    "parentRef": "E6",
+    "labels": [
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Mục tiêu:** Sẵn sàng sân khấu 12/12: slide, runbook, 3 lần tổng duyệt đạt, video offline đã kiểm.\n\n**AC (rút gọn, đầy đủ trong backlog):**\n- Slide đủ cảnh 1–2, 9–11 + slide \"AI hôm nay / lộ trình\"\n- 3 lần tổng duyệt sau code freeze\n- Video dự phòng có trước 11/12 19:00, không lộ giá trị thô, đủ nhãn mô phỏng\n\n**Tài liệu:** `prototype/docs/product/demo-script.md` · kế hoạch `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-30",
+    "ref": "T-INFRA-1",
+    "type": "Subtask",
+    "summary": "[BE] Viết demo-contract.md v0: interface SignalBus, shape dữ liệu, sự kiện",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "be",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** `prototype/docs/architecture/api/demo-contract.md` có: lookup, report, subscribe, trending, alerts, presence, demo reset/simulate/call/signal, sự kiện AI; FE xác nhận đọc được. Hạn 09/12 12:00.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-36",
+    "ref": "T-INFRA-2",
+    "type": "Subtask",
+    "summary": "[DevOps] Dựng pnpm workspace, tsconfig, .env.example, script pnpm dev",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "devops",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** `pnpm install && pnpm dev` chạy; `.env` trong `.gitignore`; `.env.example` có `INDICATOR_PEPPER`, `DEMO_MODE`, `LLM_API_KEY` (rỗng).\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-42",
+    "ref": "T-INFRA-3",
+    "type": "Subtask",
+    "summary": "[FE] Scaffold apps/web: Vite + React + TS + Tailwind",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-INFRA-2"
+    ],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** App trắng chạy ở localhost, lint/tsc pass, cấu trúc thư mục ghi trong README ngắn.\n\n**Phụ thuộc:** T-INFRA-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-48",
+    "ref": "T-INFRA-4",
+    "type": "Subtask",
+    "summary": "[BE] LocalSignalBus (BroadcastChannel) + store theo contract",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "be",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-INFRA-1",
+      "T-044-1"
+    ],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** 2 tab cùng trình duyệt trao đổi report/alert/trending; unit test các hàm bus; dùng `packages/core`.\n\n**Phụ thuộc:** T-INFRA-1, T-044-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-54",
+    "ref": "T-INFRA-5",
+    "type": "Subtask",
+    "summary": "[BE] Server Node 1 file: store in-memory, lookup, reports, trending, reset",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-INFRA-1",
+      "T-044-2",
+      "T-045-1"
+    ],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** Các endpoint `/api/*` đúng contract; không log body; phục vụ SPA cùng origin; chỉ bind localhost.\n\n**Phụ thuộc:** T-INFRA-1, T-044-2, T-045-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-60",
+    "ref": "T-INFRA-6",
+    "type": "Subtask",
+    "summary": "[BE] SSE /api/stream + heartbeat + RemoteSignalBus, chọn mode qua URL",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-INFRA-5"
+    ],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** Máy B nhận alert qua SSE; `?mode=local|remote` chuyển bản cài không đổi UI.\n\n**Phụ thuộc:** T-INFRA-5\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-66",
+    "ref": "T-INFRA-7",
+    "type": "Subtask",
+    "summary": "[DevOps] Lệnh pnpm demo (và docker compose tùy chọn) chạy toàn bộ trên localhost",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "devops",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-INFRA-5"
+    ],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** 1 lệnh khởi động server + SPA trên laptop demo; không có bước deploy/tunnel; hướng dẫn trong runbook.\n\n**Phụ thuộc:** T-INFRA-5\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-71",
+    "ref": "T-INFRA-8",
+    "type": "Subtask",
+    "summary": "[PM-PO] Cổng G2 (10/12 12:00): quyết định chế độ remote hay local",
+    "parentRef": "S-INFRA",
+    "labels": [
+      "pm-po",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-046-5"
+    ],
+    "description": "**Mã nội bộ:** ADR-0002 (hạ tầng, không có story SM)\n\n**Xong khi:** Kết quả đo T-046-5 + quyết định ghi vào status 10/12; nếu local thì SM-055 chỉ chạy bản ghi.\n\n**Phụ thuộc:** T-046-5\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-102",
+    "ref": "T-041-1",
+    "type": "Subtask",
+    "summary": "[FE] deviceId localStorage, nhãn thiết bị qua URL, thanh 4 tab",
+    "parentRef": "S-041",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-INFRA-3"
+    ],
+    "description": "**Mã nội bộ:** SM-041\n\n**Xong khi:** SM-041 AC1, AC3, AC4 tự kiểm pass trên laptop.\n\n**Phụ thuộc:** T-INFRA-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-108",
+    "ref": "T-041-2",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-041 AC1, AC3, AC4 trên laptop demo",
+    "parentRef": "S-041",
+    "labels": [
+      "qa",
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-041-1",
+      "T-QA-1"
+    ],
+    "description": "**Mã nội bộ:** SM-041\n\n**Xong khi:** Kết quả ghi trong demo-checklist.md.\n\n**Phụ thuộc:** T-041-1, T-QA-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-100",
+    "ref": "T-044-1",
+    "type": "Subtask",
+    "summary": "[BE] packages/core: chuẩn hóa SĐT/STK/URL + mask + unit test",
+    "parentRef": "S-044",
+    "labels": [
+      "be",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-INFRA-2"
+    ],
+    "description": "**Mã nội bộ:** SM-044\n\n**Xong khi:** SM-044 AC1 + mask SĐT/STK/link có unit test pass.\n\n**Phụ thuộc:** T-INFRA-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-106",
+    "ref": "T-044-2",
+    "type": "Subtask",
+    "summary": "[BE] HMAC (Node + WebCrypto) và redact mô tả tự do + unit test",
+    "parentRef": "S-044",
+    "labels": [
+      "be",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-044-1"
+    ],
+    "description": "**Mã nội bộ:** SM-044\n\n**Xong khi:** SM-044 AC2, AC3 có unit test; pepper đọc từ env (bản local ghi rõ \"chỉ minh họa\").\n\n**Phụ thuộc:** T-044-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-111",
+    "ref": "T-044-3",
+    "type": "Subtask",
+    "summary": "[QA] Script quét PII: grep giá trị thô seed trong store, log, HTML",
+    "parentRef": "S-044",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-049-2",
+      "T-INFRA-5"
+    ],
+    "description": "**Mã nội bộ:** SM-044\n\n**Xong khi:** 1 lệnh chạy, in số kết quả; = 0 là pass (SM-044 AC4).\n\n**Phụ thuộc:** T-049-2, T-INFRA-5\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-112",
+    "ref": "T-045-1",
+    "type": "Subtask",
+    "summary": "[BE] Hàm score: đếm thiết bị độc lập, ngưỡng cấu hình, phát cảnh báo 1 lần",
+    "parentRef": "S-045",
+    "labels": [
+      "be",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-044-1"
+    ],
+    "description": "**Mã nội bộ:** SM-045\n\n**Xong khi:** SM-045 AC1–AC3 có unit test pass.\n\n**Phụ thuộc:** T-044-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-79",
+    "ref": "T-042-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec màu 3 mức rủi ro, màn tra cứu và kết quả, copy trung lập",
+    "parentRef": "S-042",
+    "labels": [
+      "design",
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "estimateHours": 2,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-042\n\n**Xong khi:** `prototype/docs/design/demo-screens.md` phần tra cứu; copy theo SM-042 AC4–AC5.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-86",
+    "ref": "T-042-2",
+    "type": "Subtask",
+    "summary": "[FE] Form tra cứu: chọn loại, nhập, validate định dạng",
+    "parentRef": "S-042",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-INFRA-3",
+      "T-044-1"
+    ],
+    "description": "**Mã nội bộ:** SM-042\n\n**Xong khi:** SM-042 AC1 (UI), AC7.\n\n**Phụ thuộc:** T-INFRA-3, T-044-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-92",
+    "ref": "T-042-3",
+    "type": "Subtask",
+    "summary": "[FE] Màn kết quả 3 trạng thái + 3 hành động + nút báo cáo",
+    "parentRef": "S-042",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "High",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-042-1",
+      "T-042-2",
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-042\n\n**Xong khi:** SM-042 AC2–AC6 tự kiểm pass ở chế độ local.\n\n**Phụ thuộc:** T-042-1, T-042-2, T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-97",
+    "ref": "T-042-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-042 AC1–AC7",
+    "parentRef": "S-042",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-042-3",
+      "T-QA-1"
+    ],
+    "description": "**Mã nội bộ:** SM-042\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-042-3, T-QA-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-75",
+    "ref": "T-043-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec form báo cáo, màn xem trước ẩn danh, màn cảm ơn",
+    "parentRef": "S-043",
+    "labels": [
+      "design",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-043\n\n**Xong khi:** Có 2 cột \"Được chia sẻ\" / \"Không bao giờ chia sẻ\" và câu nhắc báo cáo sai.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-82",
+    "ref": "T-043-2",
+    "type": "Subtask",
+    "summary": "[FE] Form báo cáo: loại, giá trị, 5 kịch bản + Khác, mô tả ≤ 500",
+    "parentRef": "S-043",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-INFRA-3",
+      "T-043-1"
+    ],
+    "description": "**Mã nội bộ:** SM-043\n\n**Xong khi:** SM-043 AC1, AC5; điền sẵn khi đi từ màn tra cứu.\n\n**Phụ thuộc:** T-INFRA-3, T-043-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-88",
+    "ref": "T-043-3",
+    "type": "Subtask",
+    "summary": "[FE] Màn xem trước redact, gửi báo cáo, màn cảm ơn có N thiết bị",
+    "parentRef": "S-043",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-043-2",
+      "T-044-2",
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-043\n\n**Xong khi:** SM-043 AC2–AC4 tự kiểm pass.\n\n**Phụ thuộc:** T-043-2, T-044-2, T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-94",
+    "ref": "T-043-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-043 AC1–AC5",
+    "parentRef": "S-043",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-043-3",
+      "T-046-3"
+    ],
+    "description": "**Mã nội bộ:** SM-043\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-043-3, T-046-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-28",
+    "ref": "T-046-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec popup cảnh báo trong app và tab Cảnh báo",
+    "parentRef": "S-046",
+    "labels": [
+      "design",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-046\n\n**Xong khi:** Copy SM-046 AC2, trạng thái đã đọc/chưa đọc.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-34",
+    "ref": "T-046-2",
+    "type": "Subtask",
+    "summary": "[FE] Popup cảnh báo trong app, \"nhận sau x,x giây\", tab Cảnh báo 24h",
+    "parentRef": "S-046",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-INFRA-4",
+      "T-046-1"
+    ],
+    "description": "**Mã nội bộ:** SM-046\n\n**Xong khi:** SM-046 AC1–AC3, AC5 ở chế độ local (G1).\n\n**Phụ thuộc:** T-INFRA-4, T-046-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-39",
+    "ref": "T-046-3",
+    "type": "Subtask",
+    "summary": "[BE] Presence đếm thiết bị đang mở; máy gửi không nhận popup của mình",
+    "parentRef": "S-046",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-046\n\n**Xong khi:** N ở màn cảm ơn là số thật, cả 2 bản SignalBus.\n\n**Phụ thuộc:** T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-45",
+    "ref": "T-046-4",
+    "type": "Subtask",
+    "summary": "[BE] SSE tự nối lại và bù cảnh báo bị lỡ (AC4)",
+    "parentRef": "S-046",
+    "labels": [
+      "be",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-INFRA-6"
+    ],
+    "description": "**Mã nội bộ:** SM-046\n\n**Xong khi:** Tắt/bật server khi đang mở → client nhận lại cảnh báo lỡ.\n\n**Phụ thuộc:** T-INFRA-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-51",
+    "ref": "T-046-5",
+    "type": "Subtask",
+    "summary": "[QA] Đo 10 lần time-to-alert ≤ 5 s ở local và remote, ≥ 2 máy",
+    "parentRef": "S-046",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-046-2",
+      "T-INFRA-6"
+    ],
+    "description": "**Mã nội bộ:** SM-046\n\n**Xong khi:** Bảng kết quả 10/10 mỗi chế độ, đầu vào cho cổng G2.\n\n**Phụ thuộc:** T-046-2, T-INFRA-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-78",
+    "ref": "T-047-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec thẻ kịch bản và thẻ AI (4 trạng thái nhãn)",
+    "parentRef": "S-047",
+    "labels": [
+      "design",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-047\n\n**Xong khi:** 4 trạng thái nhãn AI phân biệt rõ với thẻ đã kiểm duyệt.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-84",
+    "ref": "T-047-2",
+    "type": "Subtask",
+    "summary": "[FE] Tab Đang lan rộng: 5 thẻ, đếm live, nhãn Đang lan rộng",
+    "parentRef": "S-047",
+    "labels": [
+      "fe",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-INFRA-4",
+      "T-049-2",
+      "T-047-1"
+    ],
+    "description": "**Mã nội bộ:** SM-047\n\n**Xong khi:** SM-047 AC1–AC3.\n\n**Phụ thuộc:** T-INFRA-4, T-049-2, T-047-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-90",
+    "ref": "T-047-3",
+    "type": "Subtask",
+    "summary": "[BE] Trending: đếm 24h từ seed + báo cáo mới, phát sự kiện",
+    "parentRef": "S-047",
+    "labels": [
+      "be",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-045-1"
+    ],
+    "description": "**Mã nội bộ:** SM-047\n\n**Xong khi:** Sự kiện `trending` trong cả 2 bản SignalBus.\n\n**Phụ thuộc:** T-045-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-96",
+    "ref": "T-047-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-047 AC1–AC3",
+    "parentRef": "S-047",
+    "labels": [
+      "qa",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-047-2",
+      "T-047-3"
+    ],
+    "description": "**Mã nội bộ:** SM-047\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-047-2, T-047-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-89",
+    "ref": "T-053-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec khung điện thoại, màn hình chính, heads-up, khay, cỡ chữ máy chiếu",
+    "parentRef": "S-053",
+    "labels": [
+      "design",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-053\n\n**Xong khi:** Spec + icon app giả trung tính (không logo thương hiệu thật); cỡ chữ tối thiểu chốt.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-95",
+    "ref": "T-053-2",
+    "type": "Subtask",
+    "summary": "[FE] Khung thiết bị, thanh trạng thái, bố cục 2 cửa sổ, nhãn trên khung",
+    "parentRef": "S-053",
+    "labels": [
+      "fe",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-INFRA-3"
+    ],
+    "description": "**Mã nội bộ:** SM-053\n\n**Xong khi:** SM-053 AC1, AC4 (dùng spec T-053-1 khi có, không chờ).\n\n**Phụ thuộc:** T-INFRA-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-101",
+    "ref": "T-053-3",
+    "type": "Subtask",
+    "summary": "[FE] Màn hình chính giả, nút Home, foregroundApp, khay thông báo",
+    "parentRef": "S-053",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-053-2"
+    ],
+    "description": "**Mã nội bộ:** SM-053\n\n**Xong khi:** SM-053 AC2, AC3, AC5.\n\n**Phụ thuộc:** T-053-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-107",
+    "ref": "T-053-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm khung trên laptop + máy chiếu/màn ngoài, 2 cửa sổ",
+    "parentRef": "S-053",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-053-3"
+    ],
+    "description": "**Mã nội bộ:** SM-053\n\n**Xong khi:** SM-053 AC1–AC5; chụp ảnh màn hình làm bằng chứng.\n\n**Phụ thuộc:** T-053-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-87",
+    "ref": "T-054A-1",
+    "type": "Subtask",
+    "summary": "[Design] Copy và trạng thái heads-up, lớp hệ thống trên màn cuộc gọi",
+    "parentRef": "S-054A",
+    "labels": [
+      "design",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-054 (phần A)\n\n**Xong khi:** Câu chữ trung lập + nhãn \"Mô phỏng thông báo hệ điều hành\".\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-93",
+    "ref": "T-054A-2",
+    "type": "Subtask",
+    "summary": "[FE] Thành phần heads-up notification và khay thông báo",
+    "parentRef": "S-054A",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-053-3",
+      "T-054A-1"
+    ],
+    "description": "**Mã nội bộ:** SM-054 (phần A)\n\n**Xong khi:** SM-054 AC1 (trượt, tự thu ~8 s, bấm mở chi tiết).\n\n**Phụ thuộc:** T-053-3, T-054A-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-99",
+    "ref": "T-054A-3",
+    "type": "Subtask",
+    "summary": "[FE] Định tuyến cảnh báo theo foregroundApp, không hiện trùng",
+    "parentRef": "S-054A",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-054A-2",
+      "T-046-2"
+    ],
+    "description": "**Mã nội bộ:** SM-054 (phần A)\n\n**Xong khi:** SM-054 AC2; AC3 phối hợp với T-048-3.\n\n**Phụ thuộc:** T-054A-2, T-046-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-105",
+    "ref": "T-054A-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-054 AC1–AC3 ở chế độ local và server",
+    "parentRef": "S-054A",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-054A-3",
+      "T-048-3"
+    ],
+    "description": "**Mã nội bộ:** SM-054 (phần A)\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-054A-3, T-048-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-56",
+    "ref": "T-048-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec màn cuộc gọi đến, đang gọi, lớp đỏ, thẻ \"vừa tránh\"",
+    "parentRef": "S-048",
+    "labels": [
+      "design",
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "estimateHours": 2,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-048\n\n**Xong khi:** Có đồng hồ thời lượng, nút kết thúc, nhãn \"Mô phỏng\".\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-61",
+    "ref": "T-048-2",
+    "type": "Subtask",
+    "summary": "[FE] Màn cuộc gọi đến/đang gọi của OS giả, âm/rung, Từ chối/Nghe/Kết thúc",
+    "parentRef": "S-048",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-053-3",
+      "T-048-1"
+    ],
+    "description": "**Mã nội bộ:** SM-048\n\n**Xong khi:** SM-048 AC1, AC5; foregroundApp = call.\n\n**Phụ thuộc:** T-053-3, T-048-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-70",
+    "ref": "T-048-3",
+    "type": "Subtask",
+    "summary": "[FE] Lớp cảnh báo theo mức của số gọi + thẻ sau khi Từ chối",
+    "parentRef": "S-048",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-048-2",
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-048\n\n**Xong khi:** SM-048 AC2–AC4 (trước/sau báo cáo).\n\n**Phụ thuộc:** T-048-2, T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-76",
+    "ref": "T-048-4",
+    "type": "Subtask",
+    "summary": "[BE] Lệnh demo \"gọi tới máy B từ số X\" trong cả 2 bản SignalBus",
+    "parentRef": "S-048",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-048\n\n**Xong khi:** Lệnh tới đúng thiết bị theo nhãn, ≤ 3 s.\n\n**Phụ thuộc:** T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-81",
+    "ref": "T-048-5",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-048 AC1–AC5",
+    "parentRef": "S-048",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "High",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-048-3",
+      "T-048-4"
+    ],
+    "description": "**Mã nội bộ:** SM-048\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-048-3, T-048-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-91",
+    "ref": "T-054B-1",
+    "type": "Subtask",
+    "summary": "[Design] Spec banner vàng và lớp phủ đỏ khi đang trong cuộc gọi",
+    "parentRef": "S-054B",
+    "labels": [
+      "design",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-054 (phần B)\n\n**Xong khi:** Không che nút kết thúc; có chỗ cho lý do và nhãn AI.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-98",
+    "ref": "T-054B-2",
+    "type": "Subtask",
+    "summary": "[FE] Banner WARN / lớp phủ DANGER, giới hạn 1 lớp phủ mỗi cuộc gọi",
+    "parentRef": "S-054B",
+    "labels": [
+      "fe",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-048-2",
+      "T-057-1",
+      "T-054B-1"
+    ],
+    "description": "**Mã nội bộ:** SM-054 (phần B)\n\n**Xong khi:** SM-054 AC4, AC5, AC7.\n\n**Phụ thuộc:** T-048-2, T-057-1, T-054B-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-104",
+    "ref": "T-054B-3",
+    "type": "Subtask",
+    "summary": "[FE] Kết thúc cuộc gọi → notification → form báo cáo điền sẵn",
+    "parentRef": "S-054B",
+    "labels": [
+      "fe",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-054B-2",
+      "T-043-2"
+    ],
+    "description": "**Mã nội bộ:** SM-054 (phần B)\n\n**Xong khi:** SM-054 AC6; người dùng vẫn tự bấm gửi.\n\n**Phụ thuộc:** T-054B-2, T-043-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-110",
+    "ref": "T-054B-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-054 AC4–AC7 (gồm kịch bản vô hại)",
+    "parentRef": "S-054B",
+    "labels": [
+      "qa",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-054B-3",
+      "T-057-4"
+    ],
+    "description": "**Mã nội bộ:** SM-054 (phần B)\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-054B-3, T-057-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-65",
+    "ref": "T-057-1",
+    "type": "Subtask",
+    "summary": "[AI] Bảng tín hiệu, trọng số, hàm score BehaviorRiskModel + 6 unit test",
+    "parentRef": "S-057",
+    "labels": [
+      "ai",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-057-2"
+    ],
+    "description": "**Mã nội bộ:** SM-057\n\n**Xong khi:** SM-057 AC1–AC5 ở mức hàm; modelId `behavior-rules-v0`, simulated=false.\n\n**Phụ thuộc:** T-057-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-69",
+    "ref": "T-057-2",
+    "type": "Subtask",
+    "summary": "[PM-PO] Viết kịch bản tín hiệu lừa đảo/vô hại + câu lý do tiếng Việt",
+    "parentRef": "S-057",
+    "labels": [
+      "pm-po",
+      "should",
+      "day1"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-057\n\n**Xong khi:** File nội dung trong repo, dùng cho seed SM-049 AC6.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-74",
+    "ref": "T-057-3",
+    "type": "Subtask",
+    "summary": "[FE] Phát tín hiệu cuộc gọi từ trang điều khiển tới máy B qua SignalBus",
+    "parentRef": "S-057",
+    "labels": [
+      "fe",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-049-6",
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-057\n\n**Xong khi:** Nút \"tín hiệu tiếp theo\" đẩy đúng tín hiệu tới máy đang gọi.\n\n**Phụ thuộc:** T-049-6, T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-80",
+    "ref": "T-057-4",
+    "type": "Subtask",
+    "summary": "[FE] Nối kết quả score vào SM-054B + nhãn \"luật v0\" / \"tín hiệu mô phỏng\"",
+    "parentRef": "S-057",
+    "labels": [
+      "fe",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-057-1",
+      "T-057-3",
+      "T-054B-2"
+    ],
+    "description": "**Mã nội bộ:** SM-057\n\n**Xong khi:** UI chỉ gọi interface; nhãn trung thực hiển thị.\n\n**Phụ thuộc:** T-057-1, T-057-3, T-054B-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-85",
+    "ref": "T-057-5",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-057 AC1–AC4",
+    "parentRef": "S-057",
+    "labels": [
+      "qa",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-057-4"
+    ],
+    "description": "**Mã nội bộ:** SM-057\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-057-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-25",
+    "ref": "T-055-0",
+    "type": "Subtask",
+    "summary": "[PM-PO] Chốt Q-AI1: nhà cung cấp LLM + API key, hạn 10/12 10:00",
+    "parentRef": "S-055",
+    "labels": [
+      "pm-po",
+      "should",
+      "day1"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** Có key trong `.env` máy demo (không commit) HOẶC quyết định đi nhánh dự phòng T-055-8.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-31",
+    "ref": "T-055-1",
+    "type": "Subtask",
+    "summary": "[AI] JSON schema kết quả + prompt các bước + chạy thử trên seed giả",
+    "parentRef": "S-055",
+    "labels": [
+      "ai",
+      "should",
+      "day1"
+    ],
+    "priority": "Medium",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-049-3"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** Schema + prompt trong repo; chạy thử ra đúng 1 cụm mới (nếu chưa có key: test với output mẫu).\n\n**Phụ thuộc:** T-049-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-38",
+    "ref": "T-055-2",
+    "type": "Subtask",
+    "summary": "[AI] Gom cụm, kiểm trùng 5 kịch bản, validate schema, lọc regex trước khi gửi",
+    "parentRef": "S-055",
+    "labels": [
+      "ai",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-055-1",
+      "T-044-2"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** SM-055 AC1, AC4, AC7 ở mức module; payload chặn nếu regex còn PII.\n\n**Phụ thuộc:** T-055-1, T-044-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-44",
+    "ref": "T-055-3",
+    "type": "Subtask",
+    "summary": "[BE] Endpoint chạy agent, stream các bước qua SSE, lưu và phát lại bản ghi",
+    "parentRef": "S-055",
+    "labels": [
+      "be",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-055-2",
+      "T-INFRA-6"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** SM-055 AC2, AC5; bản ghi có thời điểm chạy thật.\n\n**Phụ thuộc:** T-055-2, T-INFRA-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-49",
+    "ref": "T-055-4",
+    "type": "Subtask",
+    "summary": "[BE] API key qua env, không log prompt/response, chế độ dump để test",
+    "parentRef": "S-055",
+    "labels": [
+      "be",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-055-3"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** SM-055 AC6; thiếu key / timeout 60 s → tự chuyển bản ghi.\n\n**Phụ thuộc:** T-055-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-55",
+    "ref": "T-055-5",
+    "type": "Subtask",
+    "summary": "[FE] Thẻ AI + nhãn trạng thái trong feed, bảng bước trên trang điều khiển",
+    "parentRef": "S-055",
+    "labels": [
+      "fe",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-047-2",
+      "T-055-3"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** SM-055 AC2, AC3; bản ghi luôn có nhãn \"Bản ghi lần chạy lúc…\".\n\n**Phụ thuộc:** T-047-2, T-055-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-62",
+    "ref": "T-055-6",
+    "type": "Subtask",
+    "summary": "[QA] Chạy 10 lần: thời gian, độ đúng, fallback offline, grep PII, injection",
+    "parentRef": "S-055",
+    "labels": [
+      "qa",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-055-5",
+      "T-055-4"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** Bảng kết quả 10 lần; PII = 0; AC7 pass.\n\n**Phụ thuộc:** T-055-5, T-055-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-68",
+    "ref": "T-055-7",
+    "type": "Subtask",
+    "summary": "[AI] Chạy agent thật trên máy demo để lưu bản ghi mới nhất trước tổng duyệt",
+    "parentRef": "S-055",
+    "labels": [
+      "ai",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-055-6"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** Bản ghi mới nhất < 24 h trước demo; chạy lại sáng 12/12 nếu có mạng.\n\n**Phụ thuộc:** T-055-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-73",
+    "ref": "T-055-8",
+    "type": "Subtask",
+    "summary": "[AI] Nhánh dự phòng không có API key: LLM chạy local hoặc gom cụm không LLM",
+    "parentRef": "S-055",
+    "labels": [
+      "ai",
+      "should",
+      "day2"
+    ],
+    "priority": "Medium",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-055-0",
+      "T-055-1"
+    ],
+    "description": "**Mã nội bộ:** SM-055\n\n**Xong khi:** Chỉ làm nếu T-055-0 = không có key. Phương án do AI chọn và ghi nhãn đúng mức (xem plan v3 §5).\n\n**Phụ thuộc:** T-055-0, T-055-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-103",
+    "ref": "T-056-1",
+    "type": "Subtask",
+    "summary": "[AI] Interface DeepfakeDetector + SimulatedDeepfakeDetector",
+    "parentRef": "S-056",
+    "labels": [
+      "ai",
+      "should",
+      "day2"
+    ],
+    "priority": "Low",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-056\n\n**Xong khi:** modelId `simulated-v0`, simulated=true; unit test nhỏ.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-109",
+    "ref": "T-056-2",
+    "type": "Subtask",
+    "summary": "[FE] Chỉ báo giọng nói + nhãn MÔ PHỎNG không tắt được trên màn cuộc gọi",
+    "parentRef": "S-056",
+    "labels": [
+      "fe",
+      "should",
+      "day3"
+    ],
+    "priority": "Low",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-048-2",
+      "T-056-1"
+    ],
+    "description": "**Mã nội bộ:** SM-056\n\n**Xong khi:** SM-056 AC1–AC3.\n\n**Phụ thuộc:** T-048-2, T-056-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-113",
+    "ref": "T-056-3",
+    "type": "Subtask",
+    "summary": "[AI] Ghi chú kỹ thuật: hướng thay bằng mô hình deepfake thật sau demo",
+    "parentRef": "S-056",
+    "labels": [
+      "ai",
+      "should",
+      "day3"
+    ],
+    "priority": "Low",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-056-1"
+    ],
+    "description": "**Mã nội bộ:** SM-056\n\n**Xong khi:** File trong `prototype/docs/architecture/`; license, độ chính xác tiếng Việt ghi \"cần kiểm chứng\".\n\n**Phụ thuộc:** T-056-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-114",
+    "ref": "T-056-4",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm SM-056 AC1–AC3 (nhãn đọc được trên máy chiếu)",
+    "parentRef": "S-056",
+    "labels": [
+      "qa",
+      "should",
+      "day3"
+    ],
+    "priority": "Low",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-056-2"
+    ],
+    "description": "**Mã nội bộ:** SM-056\n\n**Xong khi:** Ghi kết quả checklist.\n\n**Phụ thuộc:** T-056-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-26",
+    "ref": "T-049-1",
+    "type": "Subtask",
+    "summary": "[PM-PO] Chọn giá trị giả SỐ-X, SỐ-W, STK-Y, LINK-Z, đếm kịch bản 24h",
+    "parentRef": "S-049",
+    "labels": [
+      "pm-po",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** Giá trị không trùng số/STK người thật đã biết; link dùng `.example`/`.test`; chỉ nằm trong file seed.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-32",
+    "ref": "T-049-2",
+    "type": "Subtask",
+    "summary": "[BE] seed.json: 5 kịch bản, SỐ-X/STK-Y/LINK-Z, 10–20 giá trị, UNKNOWN",
+    "parentRef": "S-049",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-044-2",
+      "T-049-1"
+    ],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** SM-049 AC1, AC4; seed lưu dạng HMAC + masked khi nạp.\n\n**Phụ thuộc:** T-044-2, T-049-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-37",
+    "ref": "T-049-3",
+    "type": "Subtask",
+    "summary": "[PM-PO] Viết 15–25 báo cáo \"Khác\" giả, có cụm mới và 1 câu injection",
+    "parentRef": "S-049",
+    "labels": [
+      "pm-po",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** Đủ phân bố theo SM-049 AC6 + tên kịch bản kỳ vọng (cho QA chấm SM-055).\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-43",
+    "ref": "T-049-4",
+    "type": "Subtask",
+    "summary": "[BE] Seed bổ sung SỐ-W, báo cáo \"Khác\", 2 kịch bản tín hiệu cuộc gọi",
+    "parentRef": "S-049",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-049-2",
+      "T-049-3",
+      "T-057-2"
+    ],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** SM-049 AC6.\n\n**Phụ thuộc:** T-049-2, T-049-3, T-057-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-50",
+    "ref": "T-049-5",
+    "type": "Subtask",
+    "summary": "[BE] Reset ≤ 10 s ở cả 2 chế độ, thiết bị đang mở tự làm mới",
+    "parentRef": "S-049",
+    "labels": [
+      "be",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-049-2",
+      "T-INFRA-4"
+    ],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** SM-049 AC2; reset cả trạng thái cuộc gọi, tín hiệu, thẻ AI.\n\n**Phụ thuộc:** T-049-2, T-INFRA-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-57",
+    "ref": "T-049-6",
+    "type": "Subtask",
+    "summary": "[FE] Trang điều khiển ẩn: Reset, mô phỏng báo cáo SỐ-X, gọi SỐ-X",
+    "parentRef": "S-049",
+    "labels": [
+      "fe",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-049-5",
+      "T-048-4"
+    ],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** SM-049 AC2, AC3; không có trong menu app.\n\n**Phụ thuộc:** T-049-5, T-048-4\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-63",
+    "ref": "T-049-7",
+    "type": "Subtask",
+    "summary": "[FE] Nút điều khiển mới: gọi SỐ-W, tín hiệu tiếp theo, giọng tổng hợp, AI",
+    "parentRef": "S-049",
+    "labels": [
+      "fe",
+      "should",
+      "day3"
+    ],
+    "priority": "Medium",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-049-6"
+    ],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** SM-049 AC5 (chạy AI, duyệt kịch bản AI).\n\n**Phụ thuộc:** T-049-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-67",
+    "ref": "T-049-8",
+    "type": "Subtask",
+    "summary": "[QA] Kiểm Reset sạch trạng thái AI/cuộc gọi và không lộ giá trị thô",
+    "parentRef": "S-049",
+    "labels": [
+      "qa",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-049-7",
+      "T-044-3"
+    ],
+    "description": "**Mã nội bộ:** SM-049\n\n**Xong khi:** SM-049 AC2, AC4, AC5.\n\n**Phụ thuộc:** T-049-7, T-044-3\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-27",
+    "ref": "T-QA-1",
+    "type": "Subtask",
+    "summary": "[QA] Viết demo-checklist.md v0: mỗi AC Must/Should một dòng, 2 chế độ",
+    "parentRef": "S-QA",
+    "labels": [
+      "qa",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Xong khi:** `prototype/docs/qa/demo-checklist.md`; có cách đo time-to-alert.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-35",
+    "ref": "T-QA-2",
+    "type": "Subtask",
+    "summary": "[QA] Cổng G3 (10/12 20:00): E2E cảnh 3–6 ×3 lần sau Reset",
+    "parentRef": "S-QA",
+    "labels": [
+      "qa",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-043-4",
+      "T-046-5",
+      "T-048-5",
+      "T-054A-4",
+      "T-049-6"
+    ],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Xong khi:** 3/3 đạt → G3 đạt; lỗi ghi Jira Bug.\n\n**Phụ thuộc:** T-043-4, T-046-5, T-048-5, T-054A-4, T-049-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-41",
+    "ref": "T-QA-3",
+    "type": "Subtask",
+    "summary": "[QA] Sau code freeze: E2E cảnh 3–8 + quét PII toàn bộ",
+    "parentRef": "S-QA",
+    "labels": [
+      "qa",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-QA-2",
+      "T-QA-6"
+    ],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Xong khi:** Checklist đủ; PII = 0; danh sách lỗi chặn demo (nếu có).\n\n**Phụ thuộc:** T-QA-2, T-QA-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-47",
+    "ref": "T-QA-4",
+    "type": "Subtask",
+    "summary": "[PM-PO] Cổng G1 (09/12 20:00) + status report ngày 09/12",
+    "parentRef": "S-QA",
+    "labels": [
+      "pm-po",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Xong khi:** `prototype/docs/pm/status/2026-12-09.md` từ trạng thái thật Jira/repo.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-53",
+    "ref": "T-QA-5",
+    "type": "Subtask",
+    "summary": "[PM-PO] Cổng G3 + status report ngày 10/12",
+    "parentRef": "S-QA",
+    "labels": [
+      "pm-po",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-INFRA-8",
+      "T-QA-2"
+    ],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Xong khi:** Quyết định Should nào làm ngày 3 ghi trong status.\n\n**Phụ thuộc:** T-INFRA-8, T-QA-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-59",
+    "ref": "T-QA-6",
+    "type": "Subtask",
+    "summary": "[PM-PO] Cổng G4 (11/12 10:00) cắt phạm vi + code freeze 14:00 có tag",
+    "parentRef": "S-QA",
+    "labels": [
+      "pm-po",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** Demo Done (backlog §6, demo-script v0.3)\n\n**Xong khi:** Tag `demo-freeze`; sau freeze chỉ sửa lỗi chặn demo có QA xác nhận.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-29",
+    "ref": "T-PITCH-1",
+    "type": "Subtask",
+    "summary": "[PM-PO] Dàn ý slide + lời thoại cảnh 1–2, 9–11 + số liệu có nguồn",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "pm-po",
+      "must",
+      "day1"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Mỗi số liệu có nguồn hoặc bị bỏ; có câu trung thực AI bắt buộc.\n\n**Phụ thuộc:** không\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-33",
+    "ref": "T-PITCH-2",
+    "type": "Subtask",
+    "summary": "[Design] Dựng slide: vấn đề, giải pháp, kinh doanh, privacy, khiếu nại, ask",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "design",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 4,
+    "dependsOn": [
+      "T-PITCH-1"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Bản nháp đủ slide, dùng ảnh chụp màn hình thật của app.\n\n**Phụ thuộc:** T-PITCH-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-40",
+    "ref": "T-PITCH-3",
+    "type": "Subtask",
+    "summary": "[Design] Slide \"AI hôm nay / AI lộ trình\" + hoàn thiện toàn bộ slide",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "design",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-PITCH-2"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Bảng 2 cột Đã chạy trong demo / Lộ trình, không trình bày mô phỏng như thật.\n\n**Phụ thuộc:** T-PITCH-2\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-46",
+    "ref": "T-PITCH-4",
+    "type": "Subtask",
+    "summary": "[PM-PO] Q&A + bản in thứ tự nút cho người hỗ trợ",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "pm-po",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-PITCH-1"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Câu trả lời cho mockup hay thật, vu khống, dữ liệu gửi AI, deepfake.\n\n**Phụ thuộc:** T-PITCH-1\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-52",
+    "ref": "T-PITCH-5",
+    "type": "Subtask",
+    "summary": "[DevOps] Runbook + checklist T-60 + cấu hình laptop demo",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "devops",
+      "must",
+      "day2"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-INFRA-7"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Tắt sleep/thông báo, mở khóa âm thanh, thứ tự mở cửa sổ, chạy offline.\n\n**Phụ thuộc:** T-INFRA-7\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-58",
+    "ref": "T-PITCH-6",
+    "type": "Subtask",
+    "summary": "[PM-PO] Tổng duyệt lần 1 (11/12 14:30) theo demo-script v0.3",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "pm-po",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-QA-6",
+      "T-PITCH-5",
+      "T-055-7"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Ghi thời lượng + lỗi; người hỗ trợ bấm theo bản in.\n\n**Phụ thuộc:** T-QA-6, T-PITCH-5, T-055-7\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-64",
+    "ref": "T-PITCH-7",
+    "type": "Subtask",
+    "summary": "[PM-PO] Tổng duyệt lần 2 + lần 3 (11/12 16:00–17:30)",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "pm-po",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 2,
+    "dependsOn": [
+      "T-PITCH-6"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** 3/3 lần đạt hoặc quyết định cắt cảnh theo thứ tự cắt.\n\n**Phụ thuộc:** T-PITCH-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-72",
+    "ref": "T-PITCH-8",
+    "type": "Subtask",
+    "summary": "[QA] Quan sát 3 lần tổng duyệt, ghi lỗi và thời gian",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "qa",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-PITCH-6"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Danh sách lỗi có mức độ; lỗi chặn → Bug.\n\n**Phụ thuộc:** T-PITCH-6\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-77",
+    "ref": "T-PITCH-9",
+    "type": "Subtask",
+    "summary": "[DevOps] Quay video dự phòng toàn bộ demo, xuất 2 bản offline",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "devops",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 3,
+    "dependsOn": [
+      "T-PITCH-7"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Video có trước 11/12 19:00, phát được không cần mạng.\n\n**Phụ thuộc:** T-PITCH-7\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  },
+  {
+    "jiraKey": "SM-83",
+    "ref": "T-PITCH-10",
+    "type": "Subtask",
+    "summary": "[QA] Xem lại video: không giá trị thô, đủ nhãn mô phỏng, đủ tiếng",
+    "parentRef": "S-PITCH",
+    "labels": [
+      "qa",
+      "must",
+      "day3"
+    ],
+    "priority": "Highest",
+    "estimateHours": 1,
+    "dependsOn": [
+      "T-PITCH-9"
+    ],
+    "description": "**Mã nội bộ:** demo-script v0.3\n\n**Xong khi:** Pass/fail ghi trong checklist; fail → quay lại cảnh lỗi.\n\n**Phụ thuộc:** T-PITCH-9\n\n**Tài liệu:** `prototype/docs/product/backlog.md`, `prototype/docs/pm/plan.md`"
+  }
+]

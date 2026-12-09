@@ -1,0 +1,16 @@
+{
+  "name": "@scam-mesh/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env server.ts",
+    "start": "tsx --env-file-if-exists=../../.env server.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@scam-mesh/core": "workspace:*",
+    "fastify": "^5.12.8"
+  }
+}
