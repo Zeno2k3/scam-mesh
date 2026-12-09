@@ -1,6 +1,28 @@
-# Scam Mesh — Tech Stack Prototype
+# Scam Mesh — Tech Stack
 
-> Trạng thái: Draft v0.1 — 2026-12-09 — Owner: Backend. Lý do lựa chọn: [ADR-0001](./adr/0001-prototype-stack.md). Kiến trúc: [overview.md](./overview.md).
+> Trạng thái: Draft v0.2 — 2026-12-09 — Owner: Backend.
+> Cập nhật 09/12: demo nhà đầu tư 12/12/2026, chỉ 3 ngày làm → stack demo theo [ADR-0002](../../prototype/docs/architecture/adr/0002-demo-3-day-stack.md). Stack prototype dài hạn ([ADR-0001](./adr/0001-prototype-stack.md)) chuyển xuống mục "Sau demo".
+
+## 0. Stack cho demo 12/12 (đề xuất, chờ verify)
+
+Chi tiết, so sánh phương án và checklist verify: [ADR-0002](../../prototype/docs/architecture/adr/0002-demo-3-day-stack.md).
+
+| Lớp | Lựa chọn |
+|---|---|
+| Frontend | React 18 + Vite + Tailwind, mobile web (khung điện thoại), PWA manifest tối thiểu |
+| Đồng bộ cảnh báo | Interface `SignalBus`: bản **local** (BroadcastChannel, 2 khung trên 1 laptop — dựng ngày 1) và bản **remote** (fetch + SSE — ngày 2) |
+| Server | 1 file Node 22 (Fastify hoặc `node:http`), store in-memory nạp `seed.json`, SSE, phục vụ luôn SPA; chạy trên laptop, điện thoại vào qua hotspot/LAN hoặc `cloudflared` tunnel |
+| Logic dùng chung | `packages/core`: chuẩn hóa, HMAC + pepper, mask, chấm điểm đơn giản, danh mục kịch bản |
+| Không dùng cho demo | Postgres, Redis, queue, Docker, auth, multi-tenant, Web Push |
+
+Lệnh mục tiêu: `pnpm i && pnpm dev` (local mode) / `pnpm build && pnpm start` (server + SPA, 1 cổng). Env: `INDICATOR_PEPPER`, `DEMO_MODE`, `PORT`.
+
+---
+
+# Sau demo — Stack prototype dài hạn (ADR-0001, Deferred)
+
+> Nội dung dưới đây giữ nguyên từ v0.1, áp dụng khi quay lại kế hoạch prototype đầy đủ sau 12/12.
+> v0.1: Lý do lựa chọn: [ADR-0001](./adr/0001-prototype-stack.md). Kiến trúc: [overview.md](./overview.md).
 > Tiêu chí: **tốc độ làm prototype 4–6 tuần**, một ngôn ngữ cho cả team, chạy local bằng 1 lệnh, không khóa đường lên production.
 
 ## 1. Tóm tắt

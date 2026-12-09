@@ -1,9 +1,10 @@
 # ADR-0001: Stack cho prototype Scam Mesh
 
-- Trạng thái: **Proposed** (chờ người dùng/team xác nhận)
+- Trạng thái: **Deferred — áp dụng sau demo** (2026-12-09). Demo 12/12 dùng [ADR-0002](../../../prototype/docs/architecture/adr/0002-demo-3-day-stack.md). Nội dung dưới đây giữ nguyên làm hướng cho giai đoạn sau demo.
+- Trạng thái trước đó: Proposed
 - Ngày: 2026-12-09
 - Người quyết định: Backend (kiến trúc)
-- Liên quan: [overview.md](../overview.md), [tech-stack.md](../tech-stack.md), [backlog.md](../../product/backlog.md)
+- Liên quan: [overview.md](../overview.md), [tech-stack.md](../tech-stack.md), [backlog.md](../../../prototype/docs/product/backlog.md)
 
 ## Bối cảnh
 

@@ -1,7 +1,8 @@
 # Scam Mesh — Kiến trúc Prototype
 
 > Trạng thái: Draft v0.1 — 2026-12-09 — Owner: Backend
-> Đầu vào: [vision.md](../product/vision.md), [backlog.md](../product/backlog.md), [demo-script.md](../product/demo-script.md). Stack: [tech-stack.md](./tech-stack.md), [ADR-0001](./adr/0001-prototype-stack.md).
+> **Cập nhật 09/12: kiến trúc trong tài liệu này áp dụng SAU demo (ADR-0001, Deferred). Demo nhà đầu tư 12/12 dùng kiến trúc tối giản trong [ADR-0002](../../prototype/docs/architecture/adr/0002-demo-3-day-stack.md).**
+> Đầu vào: [vision.md](../product/vision.md), [backlog.md](../../prototype/docs/product/backlog.md), [demo-script.md](../../prototype/docs/product/demo-script.md). Stack: [tech-stack.md](./tech-stack.md), [ADR-0001](./adr/0001-prototype-stack.md).
 > Chưa có OpenAPI chi tiết — sẽ viết ở `docs/architecture/api/openapi.yaml` (bước tiếp theo của backend, trước khi code).
 
 ## 1. Giả định kiến trúc (có thể sai)
