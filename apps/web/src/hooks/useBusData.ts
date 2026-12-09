@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Alert, IncomingCall, SignalBus, Trending } from '@scam-mesh/core';
+import type { Alert, CallSignal, IncomingCall, SignalBus, Trending } from '@scam-mesh/core';
 import { mergeAlerts, type AlertEntry } from '../util/alerts.ts';
 
 export interface BusHandlers {
   onAlert(alert: Alert, popup: boolean): void;
   onCall(call: IncomingCall): void;
+  onSignal(signal: CallSignal): void;
   onReset(): void;
 }
 
@@ -53,6 +54,9 @@ export function useBusData(bus: SignalBus, handlers: BusHandlers) {
           break;
         case 'call.incoming':
           handlersRef.current.onCall(e.call);
+          break;
+        case 'call.signal':
+          handlersRef.current.onSignal(e.signal);
           break;
         case 'reset':
           seen.clear();

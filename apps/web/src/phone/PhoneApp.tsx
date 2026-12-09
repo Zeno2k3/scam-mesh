@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Alert, Device, IncomingCall, SignalBus } from '@scam-mesh/core';
+import type { Alert, CallSignal, Device, IncomingCall, SignalBus } from '@scam-mesh/core';
 import { foregroundOf, useOs, type Notice } from '../hooks/useOs.ts';
 import { useBusData } from '../hooks/useBusData.ts';
 import type { AlertEntry } from '../util/alerts.ts';
@@ -56,6 +56,8 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
     dispatch({ type: 'incoming', call: { callId: call.callId, masked: call.masked, level: call.level, scenarioId: call.scenarioId } });
   }, [dispatch]);
 
+  const onSignal = useCallback((signal: CallSignal) => dispatch({ type: 'signal', signal }), [dispatch]);
+
   const onReset = useCallback(() => {
     dispatch({ type: 'reset' });
     setPopups([]);
@@ -66,7 +68,7 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
     setPrefill({ nonce: 0 });
   }, [dispatch]);
 
-  const { alerts, trending, loadError } = useBusData(bus, { onAlert, onCall, onReset });
+  const { alerts, trending, loadError } = useBusData(bus, { onAlert, onCall, onSignal, onReset });
 
   const goTab = (t: Tab) => {
     setTab(t);
@@ -83,6 +85,10 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
   const openNotice = (n: Notice) => {
     dispatch({ type: 'removeNotice', id: n.id });
     dispatch({ type: 'open', app: 'scam-mesh' });
+    if (n.reportCall && n.callMasked) {
+      reportFrom({ type: 'phone', expectedMask: n.callMasked });
+      return;
+    }
     setSelectedAlertId(n.alertId ?? null);
     setTab('alerts');
     setUnread([]);
@@ -152,9 +158,25 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
             setTab('lookup');
             if (call.level === 'HIGH_RISK') setAvoided({ masked: call.masked, scenarioId: call.scenarioId });
           }}
-          onEnd={() => {
+          onDismissOverlay={() => dispatch({ type: 'overlayShown' })}
+          onEnd={(suspicious) => {
             dispatch({ type: 'end' });
             dispatch({ type: 'home' });
+            if (suspicious) {
+              // SM-054 AC6: offer to report; the user still confirms the submission themselves (SM-043).
+              dispatch({
+                type: 'notice',
+                headsUp: true,
+                notice: {
+                  id: `call-${call.callId}`,
+                  title: 'Bạn vừa kết thúc một cuộc gọi đáng ngờ',
+                  body: 'Báo cáo số này?',
+                  at: Date.now(),
+                  reportCall: true,
+                  callMasked: call.masked,
+                },
+              });
+            }
           }}
         />
       )}
