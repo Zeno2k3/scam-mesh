@@ -1,6 +1,6 @@
 # Scam Mesh — Vision (phạm vi Prototype)
 
-> Trạng thái: **v0.3 — 2026-12-09 — Owner: PO**. §0.1 bổ sung quyết định U1–U6 và hướng AI (09/12 sáng). v0.2: §0 (Quyết định) thay thế các giả định A1, A5, A6 và trả lời Q1, Q2, Q4, Q6. Các mục cũ được giữ, phần không còn áp dụng đánh dấu **Superseded**.
+> Trạng thái: **v0.3.1 — 2026-12-09 — Owner: PO**. v0.3.1 (09/12 chiều): đóng Q-AI1 — agent SM-055 trong demo là **mô phỏng theo kịch bản, không gọi LLM** (§0.1). §0.1 bổ sung quyết định U1–U6 và hướng AI (09/12 sáng). v0.2: §0 (Quyết định) thay thế các giả định A1, A5, A6 và trả lời Q1, Q2, Q4, Q6. Các mục cũ được giữ, phần không còn áp dụng đánh dấu **Superseded**.
 > Tài liệu liên quan: [backlog.md](../../prototype/docs/product/backlog.md), [demo-script.md](../../prototype/docs/product/demo-script.md)
 
 ## 0. Quyết định (09/12/2026)
@@ -36,20 +36,21 @@ Metric kinh doanh sau demo (số nhà đầu tư quan tâm, số buổi gặp ti
 | Team | Người dùng là PM/PO chính, làm cùng **cộng sự là người thật**; chia việc trên **Jira**. | Mọi kế hoạch ở dạng task giao được cho người: ≤ 4 giờ, có role tag (FE / BE / AI / Design / QA / DevOps / PM-PO), ước lượng giờ, phụ thuộc, AC; không gán người. Repo vẫn là nguồn sự thật, Jira là bản đồng bộ. |
 | U1 | **Chốt phương án C** cho prototype: local `BroadcastChannel` trước, server Node + SSE ngày 2. ADR-0002 → Accepted. | Đóng D5. |
 | U2 | Demo = **khung điện thoại trên laptop chiếu**. | Không dùng điện thoại thật. |
-| U3 | **Chỉ chạy localhost**; có thể dùng Docker (docker compose) nhưng **không deploy, không tunnel, không cloud**. | Không có môi trường staging cho demo. Ngoại lệ duy nhất ra Internet: gọi API LLM cho SM-055 (nếu người dùng duyệt), có bản ghi dự phòng. |
+| U3 | **Chỉ chạy localhost**; có thể dùng Docker (docker compose) nhưng **không deploy, không tunnel, không cloud**. | Không có môi trường staging cho demo. **v0.3.1: không có ngoại lệ** — SM-055 không gọi LLM, demo chạy hoàn toàn offline. *(v0.3, Superseded: "Ngoại lệ duy nhất ra Internet: gọi API LLM cho SM-055 (nếu người dùng duyệt), có bản ghi dự phòng.")* |
 | U4 | Mỗi "điện thoại" là một trang web hiển thị **một** màn hình điện thoại đứng giữa khung giả lập; 2 máy = 2 cửa sổ cạnh nhau. | SM-053. Thay phần "có thể PWA" của D3 (PWA → Won't). |
 | U5 | Cảnh báo trong app; **khi phát hiện người dùng đang bị lừa thì cảnh báo ngoài app** — trong prototype mô phỏng bằng thông báo/lớp phủ cấp "hệ điều hành" trên khung giả lập. | SM-054; SM-048 lên Must. Khả năng làm thật trên Android/iOS chưa kiểm chứng (Q-AI4). |
 | U6 | Không cần link công khai. | — |
+| Q-AI1 (09/12 chiều) | Agentic AI (SM-055) **không gọi LLM trực tiếp**: dữ liệu và kết quả agent **mock theo kịch bản** (dựng sẵn), UI phát lại các bước. | Q-AI1 đóng. SM-055 thành `SIMULATED`, có nhãn "MÔ PHỎNG — kết quả dựng sẵn theo kịch bản"; lời thuyết trình nói rõ đây là mô phỏng luồng sản phẩm, không phải AI đang chạy. Không cần API key, Internet hay server cho cảnh AI. Chi tiết: backlog §0.3. |
 
 **Hướng AI (mới).** Người dùng muốn ba năng lực AI. Nguyên tắc: **không trình bày phần mô phỏng như thật** trước nhà đầu tư; dữ liệu gửi LLM bên ngoài chỉ là dữ liệu giả hoặc đã ẩn danh; thiết kế interface để thay bằng mô hình thật sau demo.
 
 | Năng lực | Giá trị sản phẩm | Mức trong demo 12/12 | Sau demo |
 |---|---|---|---|
-| (a) **Agentic AI phát hiện phương thức lừa đảo mới** (SM-055) | Rút ngắn thời gian từ lúc một cách lừa mới xuất hiện tới lúc cộng đồng được cảnh báo; là lợi thế "hơn danh sách đen". | **Thật-tối-giản**: workflow nhiều bước gọi LLM thật trên báo cáo giả đã redact; kết quả là **đề xuất chờ con người duyệt**; có bản ghi dự phòng có nhãn. | Chạy định kỳ trên báo cáo thật đã ẩn danh, moderator duyệt, đo độ chính xác/độ hữu ích; thay thế SM-024. |
+| (a) **Agentic AI phát hiện phương thức lừa đảo mới** (SM-055) | Rút ngắn thời gian từ lúc một cách lừa mới xuất hiện tới lúc cộng đồng được cảnh báo; là lợi thế "hơn danh sách đen". | **v0.3.1: Mô phỏng theo kịch bản** — không gọi LLM; dữ liệu và kết quả dựng sẵn, UI phát lại 4 bước (thu thập → gom cụm → đặt tên → đề xuất); kết quả vẫn là **đề xuất chờ con người duyệt**; nhãn MÔ PHỎNG luôn hiển thị. Chứng minh **luồng sản phẩm**, không chứng minh năng lực mô hình. *(v0.3, Superseded: "Thật-tối-giản: workflow nhiều bước gọi LLM thật trên báo cáo giả đã redact; có bản ghi dự phòng có nhãn".)* | Agent thật (LLM bên ngoài hoặc mô hình tự host — Q-AI2) chạy định kỳ trên báo cáo thật đã ẩn danh, moderator duyệt, đo độ chính xác/độ hữu ích; giữ interface và giao diện của bản mô phỏng để thay không sửa UI; thay thế SM-024. Thiết kế chi tiết: backlog SM-055 phần v0.3. |
 | (b) **Deep learning đánh giá deepfake** giọng nói/video (SM-056) | Chống lừa đảo giả giọng người thân/cán bộ — xu hướng đáng lo ngại. | **Mô phỏng có nhãn** + interface `DeepfakeDetector`. Lý do: cuộc gọi demo là giả, không có audio thật, không có bộ đánh giá. | Khảo sát mô hình anti-spoofing có sẵn, đánh giá trên dữ liệu tiếng Việt, ưu tiên chạy trên thiết bị; thuộc SM-030. |
 | (c) **Mô hình đánh giá hành vi** (SM-057) | Nhận ra cuộc gọi lừa đảo cả khi số còn mới (giục chuyển tiền, yêu cầu cài app/OTP, đe dọa, giữ bí mật, cuộc gọi dài từ số lạ). | **Thật-tối-giản**: luật có trọng số + giải thích, chạy thật trên client; **tín hiệu cuộc gọi là mô phỏng**. Không gọi là deep learning. | Mô hình học máy khi có dữ liệu gán nhãn và cơ chế đồng ý; thuộc SM-034. |
 
-Rủi ro sản phẩm của hướng AI cần quản lý: (1) false positive gây hoảng sợ hoặc vu oan → AI không tự gắn cờ số, không tự phát cảnh báo cộng đồng, ngôn ngữ trung lập; (2) đầu độc dữ liệu đầu vào của agent bằng báo cáo giả hàng loạt → chỉ đếm thiết bị khác nhau, con người duyệt; (3) prompt injection qua nội dung báo cáo → dữ liệu có phân cách, output qua schema; (4) pháp lý về phân tích nội dung cuộc gọi và chuyển dữ liệu cho nhà cung cấp AI nước ngoài (Nghị định 13/2023) → chỉ dữ liệu giả trong demo, cần tư vấn trước sản phẩm thật.
+Rủi ro sản phẩm của hướng AI cần quản lý: (1) false positive gây hoảng sợ hoặc vu oan → AI không tự gắn cờ số, không tự phát cảnh báo cộng đồng, ngôn ngữ trung lập; (2) đầu độc dữ liệu đầu vào của agent bằng báo cáo giả hàng loạt → chỉ đếm thiết bị khác nhau, con người duyệt; (3) prompt injection qua nội dung báo cáo → dữ liệu có phân cách, output qua schema; (4) pháp lý về phân tích nội dung cuộc gọi và chuyển dữ liệu cho nhà cung cấp AI nước ngoài (Nghị định 13/2023) → chỉ dữ liệu giả trong demo, cần tư vấn trước sản phẩm thật. **v0.3.1**: trong demo, rủi ro (3) và (4) không phát sinh với SM-055 vì không gọi LLM; thay vào đó là (5) **rủi ro trung thực** — nhà đầu tư hiểu nhầm kết quả dựng sẵn là AI đang chạy → nhãn MÔ PHỎNG luôn hiển thị, câu thoại bắt buộc ở cảnh 8, agent đặt ở cột "Lộ trình" trên slide AI. Rủi ro (2)–(4) vẫn là yêu cầu thiết kế cho agent thật sau demo.
 
 **Giá trị phải chứng minh — bổ sung v0.3**: (5) **Cảnh báo đến cả khi không mở app** (ngoài app, mô phỏng); (6) **Số mới vẫn bị nhận ra** nhờ hành vi và kịch bản; (7) **AI có trách nhiệm** — đề xuất, con người duyệt, ghi rõ phần mô phỏng.
 
@@ -59,12 +60,12 @@ Rủi ro sản phẩm của hướng AI cần quản lý: (1) false positive gâ
 |---|---|
 | Heads-up ngoài app (A gửi → B đang ở màn hình chính thấy thông báo) | ≤ 5 giây |
 | Cảnh báo trong cuộc gọi (tín hiệu kích hoạt → lớp phủ) | ≤ 2 giây; 0 cảnh báo trên kịch bản cuộc gọi vô hại |
-| Agent phát hiện kịch bản mới | ≤ 60 giây; tìm đúng cụm giả, gộp nhầm ≤ 1 báo cáo |
+| Luồng agent mô phỏng (SM-055) — đo trải nghiệm demo, **không** đo chất lượng AI | Timeline 4 bước ≤ 20 giây; thẻ đề xuất trên mọi máy ≤ 5 giây; nhãn MÔ PHỎNG hiển thị 100% thời gian *(v0.3, Superseded: "≤ 60 giây; tìm đúng cụm giả, gộp nhầm ≤ 1 báo cáo")* |
 | Trung thực | 100% thành phần mô phỏng có nhãn trên màn hình; mọi câu trung thực trong demo-script được nói |
-| Rò rỉ dữ liệu sang LLM | 0 giá trị thô trong payload gửi đi |
+| Rò rỉ dữ liệu ra ngoài | 0 request ra ngoài localhost trong suốt demo (không gọi LLM) *(v0.3, Superseded: "Rò rỉ dữ liệu sang LLM — 0 giá trị thô trong payload gửi đi"; giữ làm metric cho agent thật sau demo)* |
 
 **Câu hỏi mở mới** (người dùng trả lời):
-- **Q-AI1**: Dùng nhà cung cấp LLM nào (ví dụ Claude API) và ai cấp API key cho demo? Bản ghi dự phòng cũng cần ít nhất một lần chạy thật; nếu không có API key nào trước 11/12 thì SM-055 hạ xuống "mô phỏng có nhãn" (nhãn MÔ PHỎNG, nói rõ trong pitch).
+- ~~**Q-AI1**~~ — **ĐÓNG 09/12/2026 (chiều)**: người dùng quyết định SM-055 không gọi LLM; dữ liệu và kết quả agent mock theo kịch bản → không cần nhà cung cấp/API key cho demo. Lựa chọn nhà cung cấp cho agent thật chuyển sang Q-AI2. Nội dung câu hỏi cũ: Dùng nhà cung cấp LLM nào (ví dụ Claude API) và ai cấp API key cho demo? Bản ghi dự phòng cũng cần ít nhất một lần chạy thật; nếu không có API key nào trước 11/12 thì SM-055 hạ xuống "mô phỏng có nhãn" (nhãn MÔ PHỎNG, nói rõ trong pitch).
 - **Q-AI2**: Sau demo, có chấp nhận gửi dữ liệu đã ẩn danh của người dùng thật tới nhà cung cấp AI nước ngoài không, hay yêu cầu mô hình tự host?
 - **Q-AI3**: Sản phẩm thật có được phân tích nội dung cuộc gọi (âm thanh/transcript) không — cần tư vấn pháp lý và cơ chế đồng ý.
 - **Q-AI4**: Kênh làm thật cảnh báo trong cuộc gọi: app Android, đối tác nhà mạng, hay OEM? (ảnh hưởng lộ trình SM-032).

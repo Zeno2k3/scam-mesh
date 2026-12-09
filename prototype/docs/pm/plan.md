@@ -519,3 +519,8 @@ Quy ước task: `[vai trò] việc (story)`. Mỗi sprint kết thúc bằng de
 | 4 | Skeleton monorepo + `docker-compose.yml` + CI (lint, tsc, test, secret scan) + `.env.example` | `devops` | 15/12 |
 | 5 | `docs/qa/test-plan.md` + bộ dữ liệu gán nhãn + script quét PII | `tester` | 18/12 |
 
+## Nhật ký quyết định
+
+- **09/12/2026**: Team thực tế **3 người** (người dùng là PM/PO). Người dùng quyết định **giữ nguyên phạm vi** (114 issue trên Jira SM-1…SM-114, 202 giờ ước lượng), không cắt giảm. Rủi ro quá tải (ước lượng > năng lực ~75–80 giờ người) được ghi nhận; thứ tự cắt khẩn cấp nếu trễ vẫn theo backlog §"thứ tự cắt".
+- **09/12/2026**: Agentic AI (SM-20) **không gọi LLM trực tiếp** — dữ liệu và kết quả agent mock theo kịch bản, có nhãn MÔ PHỎNG. Q-AI1 đóng; bỏ SM-49, SM-68, SM-73; rủi ro API key / mạng tại địa điểm cho phần AI không còn áp dụng.
+- **09/12/2026**: Người dùng xác nhận A-v031-1: mock agentic AI = kết quả cố định, không có logic gom cụm thật.
