@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { lookup, prepareReport, report, score, seedState, webCryptoHasher } from './index.ts';
+import { lookup, prepareReport, report, score, seedState, demoFixtures, webCryptoHasher } from './index.ts';
 
 const hasher = webCryptoHasher('test-pepper');
 
 async function fresh(value = '0900 111 222') {
-  const state = await seedState(hasher);
+  const state = await seedState(await demoFixtures(hasher));
   const p = await prepareReport(hasher, { type: 'phone', value, scenarioId: 'IMPERSONATE_POLICE' });
   return { state, p };
 }

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import {
   approve, assertSlot, BusError, DEFAULT_AGENT_STEP_MS, incomingCall, isValidDeviceId, lookup, parseSignal, playAgent, prepare,
-  prepareReport, propose, recentAlerts, report, seedState, simulatedReport, trending,
+  prepareReport, propose, recentAlerts, report, seedState, simulatedReport, demoFixtures, trending,
   type BusEvent, type Device, type Hasher, type IndicatorType, type Prepared, type ReportInput, type ReportResult,
   type ScenarioId,
 } from '@scam-mesh/core';
@@ -53,7 +53,8 @@ export async function buildApp(options: AppOptions) {
   const app = fastify({ logger: false, bodyLimit: 8 * 1024 });
   const hasher = nodeHasher(options.pepper);
   const clients = new Set<Client>();
-  let state = await seedState(hasher);
+  const fixtures = await demoFixtures(hasher);
+  let state = await seedState(fixtures);
   let cancelAgent: (() => void) | null = null;
 
   function write(client: Client, event: BusEvent) {
@@ -144,20 +145,20 @@ export async function buildApp(options: AppOptions) {
       demo.post('/reset', async (_request, reply) => {
         cancelAgent?.();
         cancelAgent = null;
-        state = await seedState(hasher, state.generation + 1);
+        state = await seedState(fixtures, state.generation + 1);
         broadcast({ type: 'reset' });
         return reply.code(204).send();
       });
 
       demo.post('/simulate-report', async (request) => {
-        const { input, deviceId } = await simulatedReport(hasher, body(request).key);
+        const { input, deviceId } = await simulatedReport(fixtures, body(request).key);
         return submit(input, deviceId);
       });
 
       demo.post('/call', async (request) => {
         const { targetSlot, caller } = body(request);
         assertSlot(targetSlot);
-        const call = await incomingCall(state, hasher, caller);
+        const call = await incomingCall(state, fixtures, caller);
         toSlot(targetSlot, { type: 'call.incoming', call });
         return { callId: call.callId };
       });

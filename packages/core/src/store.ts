@@ -4,7 +4,7 @@ import type { Hasher } from './hmac.ts';
 import { maskIndicator, normalizeIndicator } from './normalize.ts';
 import { adviceFor, SCENARIO_IDS, TREND_SCENARIOS } from './scenarios.ts';
 import { countRange, crossesAlert, DEFAULT_THRESHOLDS, score } from './score.ts';
-import { DEMO_CALLERS, SEED_X_REPORTERS } from './seed.ts';
+import { SEED_X_REPORTERS } from './seed.ts';
 import {
   BusError, SIGNAL_CODES,
   type AiProposal, type Alert, type CallSignal, type IncomingCall, type IndicatorType,
@@ -175,23 +175,26 @@ export function approve(state: StoreState, id: unknown): void {
   state.proposal.status = 'APPROVED';
 }
 
-export async function seedState(hasher: Hasher, generation = 0, now = Date.now()): Promise<StoreState> {
+/** Prepared (hashed + masked) forms of the demo callers; the raw numbers never need to reach the browser bundle. */
+export type DemoFixtures = Record<'X' | 'W', Prepared>;
+
+export async function seedState(fixtures: DemoFixtures, generation = 0, now = Date.now()): Promise<StoreState> {
   const state: StoreState = { indicators: {}, alerts: [], reports: [], proposal: null, generation };
-  const x = await prepare(hasher, 'phone', DEMO_CALLERS.X);
+  const x = fixtures.X;
   SEED_X_REPORTERS.forEach((deviceId, i) =>
     report(state, { ...x, scenarioId: 'IMPERSONATE_POLICE' }, deviceId, now - (3 - i) * HOUR),
   );
   return state;
 }
 
-export async function incomingCall(state: StoreState, hasher: Hasher, caller: unknown): Promise<IncomingCall> {
+export async function incomingCall(state: StoreState, fixtures: DemoFixtures, caller: unknown): Promise<IncomingCall> {
   if (caller !== 'X' && caller !== 'W') throw new BusError('INVALID_INPUT', 'caller');
-  const { masked, level, scenarioId } = lookup(state, await prepare(hasher, 'phone', DEMO_CALLERS[caller]));
+  const { masked, level, scenarioId } = lookup(state, fixtures[caller]);
   return { callId: crypto.randomUUID(), masked, level, scenarioId };
 }
 
-export async function simulatedReport(hasher: Hasher, key: unknown) {
+export async function simulatedReport(fixtures: DemoFixtures, key: unknown) {
   if (key !== 'X') throw new BusError('INVALID_INPUT', 'key');
-  const input = await prepareReport(hasher, { type: 'phone', value: DEMO_CALLERS.X, scenarioId: 'IMPERSONATE_POLICE' });
+  const input = { ...fixtures.X, scenarioId: 'IMPERSONATE_POLICE' as const };
   return { input, deviceId: `seed-sim-${crypto.randomUUID()}` };
 }

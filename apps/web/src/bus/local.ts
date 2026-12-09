@@ -6,9 +6,10 @@ import {
   type ScenarioId, type SignalBus, type StoreState,
 } from '@scam-mesh/core';
 import { Emitter } from './emitter.ts';
+import { DEMO_FIXTURES } from './fixtures.ts';
 
 /** Ships in the bundle on purpose: local-mode hashing only illustrates anonymisation. */
-const ILLUSTRATIVE_PEPPER = 'scam-mesh-local-demo-not-a-secret';
+export const ILLUSTRATIVE_PEPPER = 'scam-mesh-local-demo-not-a-secret';
 const STATE_KEY = 'sm.state';
 const CHANNEL = 'sm.bus';
 const HEARTBEAT_MS = 2000;
@@ -65,7 +66,7 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
     // localStorage writes of another window can become visible late; a newer revision from the channel wins.
     if (newest && newest.rev > (stored ? revOf(stored) : -1)) return structuredClone(newest.state) as Versioned;
     if (stored) return stored;
-    const state: Versioned = await seedState(hasher);
+    const state: Versioned = await seedState(DEMO_FIXTURES);
     storage.setItem(STATE_KEY, JSON.stringify(state));
     return state;
   }
@@ -162,17 +163,17 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
   const demo: DemoControls = {
     async reset() {
       const generation = (await load()).generation + 1;
-      const fresh = await seedState(hasher, generation);
+      const fresh = await seedState(DEMO_FIXTURES, generation);
       await update((state) => Object.assign(state, fresh));
       send({ type: 'reset' });
     },
     async simulateReport(key) {
-      const { input, deviceId } = await simulatedReport(hasher, key);
+      const { input, deviceId } = await simulatedReport(DEMO_FIXTURES, key);
       return submit(input, deviceId);
     },
     async call(targetSlot, caller) {
       assertSlot(targetSlot);
-      const call = await incomingCall(await load(), hasher, caller);
+      const call = await incomingCall(await load(), DEMO_FIXTURES, caller);
       send({ type: 'call.incoming', call }, targetSlot);
       return { callId: call.callId };
     },
