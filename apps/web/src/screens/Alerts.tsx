@@ -10,12 +10,12 @@ export function Alerts({ alerts, selectedId }: { alerts: AlertEntry[]; selectedI
       {alerts.map(({ alert, receivedAt }) => (
         <article key={alert.id} className={`space-y-2 rounded-2xl border p-3 ${alert.id === selectedId ? 'border-risk-high bg-risk-high-bg ring-2 ring-risk-high' : 'border-slate-200'}`}>
           <div className="flex items-center justify-between">
-            <span className="rounded-full bg-risk-high px-2.5 py-0.5 text-xs font-bold text-white">Rủi ro cao</span>
+            <span className="rounded-full bg-risk-high px-2.5 py-0.5 text-sm font-bold text-white">Rủi ro cao</span>
             <span className="font-mono text-base">{alert.masked}</span>
           </div>
           <p className="text-[15px]">Vừa được cộng đồng báo cáo — <b>{scenarioName(alert.scenarioId)}</b></p>
           <AdviceList advice={alert.advice} />
-          <p className="text-xs text-slate-500">{receivedLabel(alert.createdAt, receivedAt)}</p>
+          <p className="text-sm text-slate-500">{receivedLabel(alert.createdAt, receivedAt)}</p>
         </article>
       ))}
     </div>

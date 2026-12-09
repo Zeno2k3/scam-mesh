@@ -16,13 +16,13 @@ export function Spreading({ trending }: { trending: Trending | null }) {
               <h2 className="text-lg font-bold leading-snug">{info.name}</h2>
               <Count value={s.count24h} direction={s.direction} />
             </div>
-            {s.spreading && <span className="inline-block rounded-full bg-risk-high px-2.5 py-0.5 text-xs font-bold text-white">Đang lan rộng</span>}
+            {s.spreading && <span className="inline-block rounded-full bg-risk-high px-2.5 py-0.5 text-sm font-bold text-white">Đang lan rộng</span>}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Dấu hiệu nhận biết</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Dấu hiệu nhận biết</h3>
               <ul className="list-inside list-disc text-sm">{info.signs.map((x) => <li key={x}>{x}</li>)}</ul>
             </div>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Nên làm</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Nên làm</h3>
               <ul className="list-inside list-disc text-sm">{info.advice.map((x) => <li key={x}>{x}</li>)}</ul>
             </div>
           </article>
@@ -38,7 +38,7 @@ function Count({ value, direction }: { value: number; direction: 'up' | 'flat' }
   return (
     <div key={value} className={`shrink-0 rounded-lg px-2 py-1 text-right ${value !== initial ? 'sm-bump' : ''}`}>
       <div className="text-2xl font-bold leading-none">{value}</div>
-      <div className="text-[11px] text-slate-500">báo cáo / 24h {direction === 'up' ? '↑' : '→'}</div>
+      <div className="text-[13px] text-slate-500">báo cáo / 24h {direction === 'up' ? '↑' : '→'}</div>
     </div>
   );
 }
@@ -47,12 +47,12 @@ function Count({ value, direction }: { value: number; direction: 'up' | 'flat' }
 function ProposalCard({ p }: { p: AiProposal }) {
   return (
     <article className="space-y-2 rounded-2xl border-2 border-dashed border-indigo-400 bg-indigo-50 p-3">
-      <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+      <div className="flex flex-wrap gap-1.5 text-[13px] font-bold">
         <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-white">{p.status === 'APPROVED' ? 'AI đề xuất · đã kiểm duyệt' : 'AI đề xuất · chờ kiểm duyệt'}</span>
         <span className="rounded-full bg-slate-800 px-2 py-0.5 text-white">MÔ PHỎNG — kết quả dựng sẵn theo kịch bản</span>
       </div>
       <h2 className="text-lg font-bold">{p.name}</h2>
-      <p className="text-xs text-slate-600">Dựa trên {p.evidenceCount} báo cáo ẩn danh.</p>
+      <p className="text-sm text-slate-600">Dựa trên {p.evidenceCount} báo cáo ẩn danh.</p>
       <ul className="list-inside list-disc text-sm">{p.signs.map((x) => <li key={x}>{x}</li>)}</ul>
       <ul className="list-inside list-disc text-sm">{p.advice.map((x) => <li key={x}>{x}</li>)}</ul>
     </article>

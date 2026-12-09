@@ -126,7 +126,7 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
       </div>
       <div>
         <textarea value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} aria-label="Mô tả (tùy chọn)" placeholder="Mô tả ngắn (tùy chọn)" rows={3} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base" />
-        <div className="text-right text-xs text-slate-500">{description.length}/500</div>
+        <div className="text-right text-sm text-slate-500">{description.length}/500</div>
       </div>
       <p className="text-sm text-slate-600">Báo cáo sai sự thật có thể gây hại cho người khác.</p>
       {errors.send && <p role="alert" className="text-sm text-risk-high">{errors.send}</p>}

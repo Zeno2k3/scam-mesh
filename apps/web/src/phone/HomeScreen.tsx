@@ -9,15 +9,15 @@ export function HomeScreen(props: { onOpenScamMesh(): void; onOpenOther(name: st
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-indigo-900 via-slate-800 to-slate-900 px-6 pt-20 text-white">
       <div className="grid grid-cols-4 gap-x-3 gap-y-6">
-        <button type="button" onClick={props.onOpenScamMesh} className="relative flex flex-col items-center gap-1.5 text-xs">
+        <button type="button" onClick={props.onOpenScamMesh} className="relative flex flex-col items-center gap-1.5 text-sm">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-risk-high shadow">🛡️</span>
           Scam Mesh
           {props.unread > 0 && (
-            <span className="absolute -right-0.5 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[11px] font-bold">{props.unread}</span>
+            <span className="absolute -right-0.5 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[13px] font-bold">{props.unread}</span>
           )}
         </button>
         {OTHER_APPS.map((a) => (
-          <button key={a.id} type="button" onClick={() => props.onOpenOther(a.id)} className="flex flex-col items-center gap-1.5 text-xs">
+          <button key={a.id} type="button" onClick={() => props.onOpenOther(a.id)} className="flex flex-col items-center gap-1.5 text-sm">
             <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl shadow ${a.bg}`}>{a.icon}</span>
             {a.id}
           </button>

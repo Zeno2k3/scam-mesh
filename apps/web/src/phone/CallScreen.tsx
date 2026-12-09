@@ -45,7 +45,7 @@ export function CallScreen(props: {
 
   return (
     <div className="absolute inset-0 z-20 flex flex-col items-center bg-gradient-to-b from-slate-800 to-slate-950 px-6 pb-14 pt-24 text-white">
-      <span className="absolute right-4 top-12 rounded bg-white/15 px-2 py-0.5 text-[11px] uppercase tracking-wide">Mô phỏng</span>
+      <span className="absolute right-4 top-12 rounded bg-white/15 px-2 py-0.5 text-[13px]">Mô phỏng</span>
       <div className="text-sm text-slate-300">{ringing ? 'Cuộc gọi đến' : 'Đang trong cuộc gọi'}</div>
       <div className="mt-3 text-[34px] font-semibold tracking-wide">{call.masked}</div>
       <div className="mt-1 text-slate-400">{ringing ? 'Di động' : formatDuration((now - (call.answeredAt ?? now)) / 1000)}</div>
@@ -65,7 +65,7 @@ export function CallScreen(props: {
         <div className={`mt-5 w-full rounded-xl px-4 py-2.5 ${danger ? 'bg-red-600 text-white' : 'bg-amber-400 text-amber-950'}`} role="status">
           <div className="text-base font-bold">Cuộc gọi có dấu hiệu lừa đảo</div>
           <ul className="mt-1 list-inside list-disc text-sm">{behavior.reasons.slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>
-          <div className="mt-1 text-[10px] uppercase tracking-wide opacity-80">Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng</div>
+          <div className="mt-1 text-[13px] opacity-80">Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng</div>
         </div>
       )}
 
@@ -82,16 +82,16 @@ export function CallScreen(props: {
 
       {showOverlay && behavior && (
         <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-14 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo đang trong cuộc gọi">
-          <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-xs text-red-100">
-            <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[11px]">🛡️</span>
+          <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-sm text-red-100">
+            <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[13px]">🛡️</span>
             Scam Mesh
-            <span className="ml-auto text-[10px] uppercase tracking-wide">Mô phỏng thông báo HĐH</span>
+            <span className="ml-auto text-[13px]">Mô phỏng thông báo HĐH</span>
           </div>
           <div className="text-4xl">⚠️</div>
           <h2 className="mt-3 text-[28px] font-bold leading-tight">Có thể bạn đang bị lừa đảo</h2>
           <ul className="mt-3 list-inside list-disc text-lg">{behavior.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <ol className="mt-4 space-y-1 text-base text-red-50">{GENERAL_ADVICE.map((a, i) => <li key={a}>{i + 1}. {a}</li>)}</ol>
-          <div className="mt-2 text-[10px] uppercase tracking-wide text-red-200">Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng</div>
+          <div className="mt-2 text-[13px] text-red-200">Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng</div>
           <div className="mt-auto space-y-3">
             <button type="button" onClick={() => props.onEnd(true)} className="w-full rounded-2xl bg-white py-4 text-xl font-bold text-red-700">Kết thúc cuộc gọi</button>
             <button type="button" onClick={props.onDismissOverlay} className="w-full rounded-2xl border border-white/60 py-3 text-base">Tôi hiểu, tiếp tục</button>
@@ -101,10 +101,10 @@ export function CallScreen(props: {
 
       {ringing && high && (
         <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-14 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo cuộc gọi">
-          <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-xs text-red-100">
-            <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[11px]">🛡️</span>
+          <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-sm text-red-100">
+            <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[13px]">🛡️</span>
             Scam Mesh
-            <span className="ml-auto text-[10px] uppercase tracking-wide">Mô phỏng thông báo HĐH</span>
+            <span className="ml-auto text-[13px]">Mô phỏng thông báo HĐH</span>
           </div>
           <div className="text-4xl">⚠️</div>
           <h2 className="mt-3 text-[26px] font-bold leading-tight">Cảnh báo: số này được cộng đồng báo cáo lừa đảo — {scenario}.</h2>

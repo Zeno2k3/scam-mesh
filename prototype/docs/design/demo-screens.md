@@ -6,7 +6,7 @@
 
 ## 1. Khung điện thoại (SM-053, SM-89)
 
-- Khung dọc 390 × 820 px (viền 10 px, bo 52 px), đặt giữa cửa sổ trên nền tối `#0b0f17`. Tự co (không phóng to quá 100 %) để cả khung + nhãn + chú thích vừa cửa sổ, **không thanh cuộn**.
+- Khung dọc 390 × 820 px (viền 10 px, bo 52 px), đặt giữa cửa sổ trên nền tối `#0b0f17`. Tự co hoặc phóng (tối đa 150 %) để cả khung + nhãn + chú thích vừa cửa sổ, **không thanh cuộn**.
 - Phía trên khung: nhãn thiết bị từ `?label=` (ví dụ "Máy A — Anh Minh"), mặc định không hiện. Phía dưới: "Giả lập điện thoại trên web".
 - Thanh trạng thái 44 px: giờ (trái), lỗ camera (giữa), sóng + pin (phải), chấm đỏ khi có thông báo trong khay. Chữ trắng trên màn tối (màn hình chính, cuộc gọi), chữ đen trên màn sáng (app, app giả). Bấm vào thanh trạng thái để mở khay thông báo.
 - Thanh Home ở đáy: về màn hình chính. Khi đang đổ chuông không bấm được (không vuốt bỏ cuộc gọi). Khi đang trong cuộc gọi, Home đưa cuộc gọi xuống nền và thanh trạng thái hiện nút xanh "Đang gọi · số" để quay lại.
@@ -87,7 +87,7 @@ Bản tối thiểu: Reset · Mô phỏng 1 báo cáo cộng đồng cho SỐ-X 
 
 ## 7. Cần Design/PO quyết (chưa chốt, đang dùng giá trị tạm)
 
-1. Cỡ chữ cho máy chiếu: hiện chữ nhỏ nhất 10 px (nhãn "Mô phỏng…") **không đọc được từ cuối phòng**; SM-053 AC1 yêu cầu Design chốt cỡ chữ. Cần thử trên màn chiếu thật.
+1. Cỡ chữ cho máy chiếu: đã nâng sàn lên **13 px** (trước đó 10–12 px) và cho khung phóng tới 1,5 lần khi cửa sổ đủ lớn (ở cửa sổ 960 × 1000 phóng 1,14 nên chữ nhỏ nhất ≈ 14,8 px). Nhãn "Mô phỏng…" không còn viết hoa toàn bộ để dễ đọc. Test `phone/minFont.test.ts` chặn chữ nhỏ hơn 13 px. **Vẫn cần thử trên màn chiếu thật** và Design chốt cỡ cuối.
 2. Trọng số, ngưỡng `WARN`/`DANGER` và câu lý do của mô hình hành vi (contract §9.7).
 3. Hiển thị khi bù nhiều cảnh báo cùng lúc; cuộc gọi mới khi đang có cuộc gọi (hiện: thay thế); tên hiển thị của kịch bản `OTHER` (hiện: "Khác"); ngưỡng ẩn "nhận sau x,x giây" (hiện: 10 giây) (contract §9.6).
 4. Nút "Dùng số đang gọi" khi báo cáo sau cuộc gọi (contract §9.5); hiện bắt nhập lại số.

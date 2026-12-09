@@ -34,7 +34,7 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 | SM-046 AC1 | Cảnh báo tới ≤ 5 giây, 10/10 lần liên tiếp | ✅ 10/10, tối đa 71 ms | ✅ 10/10, tối đa 91 ms | Xem "Số đo" bên dưới | ⬜ |
 | SM-046 AC2 | Popup có giá trị che, kịch bản, 3 hành động, "nhận sau x,x giây" | ✅ | ✅ | | ⬜ |
 | SM-046 AC3 | Tab Cảnh báo giữ 24 giờ | ✅ | ⬜ | Mở lại app vẫn thấy: chưa thử remote | ⬜ |
-| SM-046 AC4 (Should) | Tự nối lại, bù cảnh báo lỡ | ⬜ | ⬜ | **Chưa kiểm được**, xem "Số đo" | ⬜ |
+| SM-046 AC4 (Should) | Tự nối lại, bù cảnh báo lỡ | n/a | ✅ | Cắt kết nối SSE thật 6 giây, xem "Số đo"; local không có khái niệm nối lại | ⬜ |
 | SM-046 AC5 | ≥ 2 thiết bị cùng nhận | ✅ | ✅ | 3 máy (A, B, D) | ⬜ |
 | SM-047 AC1 | 5 thẻ sắp theo số báo cáo 24 giờ, 3 dấu hiệu, 3 hành động | ✅ | ⬜ | | ⬜ |
 | SM-047 AC2 | Báo cáo mới → số đếm tăng + sáng nổi bật ≤ 5 giây trên mọi máy | 🟡 | ⬜ | Thấy tăng 2 → 4 khi báo cáo; chưa đo riêng cho tab này | ⬜ |
@@ -45,7 +45,7 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 
 | AC | Kiểm gì | Local | Remote | Ghi chú | QA độc lập |
 |---|---|---|---|---|---|
-| SM-053 AC1 | 1 khung dọc căn giữa, không thanh cuộn ở cửa sổ chia đôi màn hình | ✅ | ✅ | Đã kiểm 960 × 800 và 960 × 1000. **Chưa thử máy chiếu thật**; chữ cuối phòng chưa kiểm | ⬜ |
+| SM-053 AC1 | 1 khung dọc căn giữa, không thanh cuộn ở cửa sổ chia đôi màn hình | ✅ | ✅ | Đã kiểm 960 × 800 và 960 × 1000. Chữ nhỏ nhất 13 px (≈ 14,8 px khi khung phóng 1,14 ở cửa sổ 960 × 1000), có test chặn chữ nhỏ hơn 13 px. **Chưa thử máy chiếu thật**, chưa kiểm đọc được từ cuối phòng | ⬜ |
 | SM-053 AC2 | Màn hình chính giả, mở app, Home về nền (app vẫn nhận cảnh báo) | ✅ | | | ⬜ |
 | SM-053 AC3 | `foregroundApp` 4 trạng thái + khay thông báo | ✅ | | Có test định tuyến | ⬜ |
 | SM-053 AC4 | Nhãn thiết bị phía trên khung | ✅ | | | ⬜ |
@@ -70,7 +70,7 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
   - Local: 10/10 lượt ≤ 5 giây, lâu nhất 71 ms.
   - Remote (server localhost): 10/10 lượt ≤ 5 giây, lâu nhất 91 ms.
   - Giới hạn: một laptop, localhost, trình duyệt headless, các tab cùng một cửa sổ. **Chưa đo trên đúng máy và màn hình sẽ dùng để demo**, chưa đo khi chiếu 2 cửa sổ thật. Task SM-51 vẫn cần QA làm lại.
-- **SM-046 AC4 — nối lại và bù cảnh báo**: **chưa kiểm được**. Thử tắt mạng bằng công cụ giả lập (offline) không cắt kết nối SSE đang mở nên không tạo được tình huống mất kết nối thật. Logic nằm ở `apps/web/src/bus/remote.ts` (có test ở `apps/api/contract.test.ts` và `tests/e2e/specs/chaos.spec.ts` do người khác viết, **chưa chạy lại trong lần này**).
+- **SM-046 AC4 — nối lại và bù cảnh báo (remote)**: dùng một proxy cắt đứt thật mọi kết nối `/api/stream` của Máy B rồi từ chối kết nối lại trong 6 giây (tắt mạng bằng công cụ giả lập không cắt được kết nối SSE đang mở nên không dùng). Trong lúc bị cắt, trang điều khiển tạo báo cáo làm số X lên `HIGH_RISK`. Kết quả: Máy B **không** có popup khi bị cắt; sau khi nối lại, popup của cảnh báo bị lỡ hiện ra (khoảng 3,4 giây sau khi bắt đầu chờ, gồm cả thời gian chờ hết 6 giây chặn), **không hiện lại lần hai** và tab Cảnh báo có đúng 1 mục. Chỉ chạy 1 lần, chưa lặp 10 lần; script proxy chỉ nằm trong thư mục tạm của người viết, chưa đưa vào repo.
 
 ## Chưa làm / ngoài phạm vi lần kiểm này
 

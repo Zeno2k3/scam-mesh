@@ -14,7 +14,7 @@ export function NotificationTray(props: { notices: Notice[]; onOpen(n: Notice): 
         {props.notices.length === 0 && <p className="pt-10 text-center text-slate-400">Không có thông báo</p>}
         {props.notices.map((n) => (
           <button key={n.id} type="button" onClick={() => props.onOpen(n)} className="block w-full rounded-2xl bg-white/10 p-3 text-left">
-            <div className="text-xs text-slate-300">Scam Mesh · {clockTime(n.at)}</div>
+            <div className="text-sm text-slate-300">Scam Mesh · {clockTime(n.at)}</div>
             <div className="font-semibold">{n.title}</div>
             <div className="text-sm text-slate-200">{n.body}</div>
           </button>

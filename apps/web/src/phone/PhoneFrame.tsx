@@ -47,7 +47,7 @@ export function PhoneFrame(props: {
                       e.stopPropagation();
                       props.callPill?.onClick();
                     }}
-                    className="rounded-full bg-green-600 px-3 py-0.5 text-xs text-white mix-blend-normal"
+                    className="rounded-full bg-green-600 px-3 py-0.5 text-sm text-white mix-blend-normal"
                   >
                     {props.callPill.text}
                   </span>

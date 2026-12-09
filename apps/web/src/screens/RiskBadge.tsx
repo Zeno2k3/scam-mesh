@@ -16,7 +16,7 @@ export function AdviceList({ advice }: { advice: string[] }) {
     <ol className="space-y-1.5">
       {advice.map((a, i) => (
         <li key={a} className="flex gap-2 text-[15px]">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{i + 1}</span>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{i + 1}</span>
           <span>{a}</span>
         </li>
       ))}

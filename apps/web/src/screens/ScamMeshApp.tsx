@@ -38,7 +38,7 @@ export function ScamMeshApp(props: {
   const popup = props.popups[0];
   return (
     <div className="flex h-full flex-col bg-white pt-11">
-      {props.loadError && <div role="alert" className="bg-risk-warn-bg px-3 py-1 text-center text-xs">Chưa kết nối được máy chủ demo.</div>}
+      {props.loadError && <div role="alert" className="bg-risk-warn-bg px-3 py-1 text-center text-sm">Chưa kết nối được máy chủ demo.</div>}
       {props.avoided && (
         <div className="m-3 mb-0 rounded-2xl border border-green-400 bg-green-50 p-3">
           <p className="font-bold text-green-900">Bạn vừa tránh được một cuộc gọi lừa đảo</p>
@@ -57,10 +57,10 @@ export function ScamMeshApp(props: {
       </main>
       <nav className="grid grid-cols-4 border-t border-slate-200 bg-white pb-8" aria-label="Điều hướng">
         {TABS.map((t) => (
-          <button key={t.id} type="button" onClick={() => props.onTab(t.id)} aria-current={props.tab === t.id ? 'page' : undefined} className={`relative flex flex-col items-center py-2 text-[11px] font-semibold ${props.tab === t.id ? 'text-brand' : 'text-slate-500'}`}>
+          <button key={t.id} type="button" onClick={() => props.onTab(t.id)} aria-current={props.tab === t.id ? 'page' : undefined} className={`relative flex flex-col items-center py-2 text-[13px] font-semibold ${props.tab === t.id ? 'text-brand' : 'text-slate-500'}`}>
             <span className="text-xl" aria-hidden>{t.icon}</span>
             {t.label}
-            {t.id === 'alerts' && props.unread > 0 && <span className="absolute right-4 top-0.5 min-w-4 rounded-full bg-risk-high px-1 text-[10px] text-white">{props.unread}</span>}
+            {t.id === 'alerts' && props.unread > 0 && <span className="absolute right-4 top-0.5 min-w-4 rounded-full bg-risk-high px-1 text-[13px] text-white">{props.unread}</span>}
           </button>
         ))}
       </nav>
