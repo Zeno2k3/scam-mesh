@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,6 +10,9 @@ export const here = dirname(fileURLToPath(import.meta.url));
 export const repo = join(here, '..', '..');
 export const harnessDir = join(here, 'dist', 'harness');
 export const TSX = join(repo, 'node_modules', '.bin', 'tsx');
+const WIN = process.platform === 'win32';
+// On Windows .bin/tsx has no executable form: run tsx's CLI through node instead.
+const TSX_CLI = join(repo, 'node_modules', 'tsx', 'dist', 'cli.mjs');
 
 /** Fake fixtures from packages/core/src/seed.ts (X has 2 seed reporters, W has none). */
 export const X = '0900 000 001';
@@ -26,7 +29,7 @@ export interface Srv {
 /** Runs a script with tsx and resolves once it prints LISTENING. Captures stdout+stderr. */
 export async function startNode(script: string, cwd: string, port: number, env: Record<string, string> = {}, ready = 'LISTENING'): Promise<Srv> {
   let buf = '';
-  const proc: ChildProcess = spawn(TSX, [script], { cwd, detached: true, env: { ...process.env, PORT: String(port), ...env } });
+  const proc: ChildProcess = spawn(WIN ? process.execPath : TSX, WIN ? [TSX_CLI, script] : [script], { cwd, detached: !WIN, env: { ...process.env, PORT: String(port), ...env } });
   proc.stdout!.on('data', (d) => (buf += d));
   proc.stderr!.on('data', (d) => (buf += d));
   const exited = new Promise<void>((r) => proc.once('exit', () => r()));
@@ -41,7 +44,11 @@ export async function startNode(script: string, cwd: string, port: number, env: 
     port,
     log: () => buf,
     stop: async () => {
-      try { process.kill(-proc.pid!, 'SIGKILL'); } catch { /* already gone */ }
+      try {
+        // POSIX: kill the whole process group; Windows: kill the process tree.
+        if (WIN) spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F']);
+        else process.kill(-proc.pid!, 'SIGKILL');
+      } catch { /* already gone */ }
       await exited;
     },
   };
