@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EVIDENCE_CHANNELS, EVIDENCE_LOSS, EVIDENCE_SIGNS, EVIDENCE_WHEN, SCENARIO_IDS, maskIndicator, normalizeIndicator, redact, type EvidenceChannel, type EvidenceLoss, type EvidenceSign, type EvidenceWhen, type ReportEvidence, type IndicatorType, type ReportResult, type ScenarioId, type SignalBus } from '@scam-mesh/core';
 import { TYPE_LABEL, scenarioName } from '../util/format.ts';
 import { CHANNEL_LABEL, LOSS_LABEL, SIGN_LABEL, WHEN_LABEL } from '../util/evidence.ts';
@@ -38,9 +38,14 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
   const [signs, setSigns] = useState<EvidenceSign[]>([]);
   const [excerpt, setExcerpt] = useState('');
   const [shots, setShots] = useState<Shot[]>([]);
+  const [evOpen, setEvOpen] = useState(false);
 
-  // Thumbnails are local object URLs only; the demo never uploads the pictures.
-  useEffect(() => () => shots.forEach((s) => URL.revokeObjectURL(s.url)), [shots]);
+  // Thumbnails are local object URLs only; the demo never uploads the pictures. Revoke only on unmount, not on every change.
+  const shotsRef = useRef<Shot[]>([]);
+  useEffect(() => {
+    shotsRef.current = shots;
+  });
+  useEffect(() => () => shotsRef.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
 
   const resetForm = () => {
     setStep('form'); setValue(''); setDescription(''); setScenarioId(''); setResult(null);
@@ -171,6 +176,7 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
     <div className="space-y-3 p-4">
       <h1 className="text-2xl font-bold">Báo cáo</h1>
       {prefill.expectedMask && <p className="rounded-xl bg-risk-warn-bg p-2 text-sm">Số vừa gọi: <span className="font-mono font-bold">{prefill.expectedMask}</span>. Nhập lại số để xác nhận.</p>}
+      <section aria-label="Thông tin cần báo cáo" className="sm-card space-y-3 p-4">
       <TypePicker value={type} onChange={(t) => { setType(t); setErrors({}); }} />
       <div>
         <input value={value} onChange={(e) => { setValue(e.target.value); setErrors((x) => ({ ...x, value: undefined })); }} aria-label="Giá trị cần báo cáo" aria-invalid={!!errors.value} placeholder="SĐT, STK hoặc link" className={`w-full rounded-xl border px-3 py-3 text-lg ${errors.value ? 'border-risk-high' : 'border-slate-300'}`} />
@@ -187,11 +193,16 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
         <textarea value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} aria-label="Mô tả (tùy chọn)" placeholder="Mô tả ngắn (tùy chọn)" rows={3} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base" />
         <div className="text-right text-sm text-slate-500">{description.length}/500</div>
       </div>
-      <section aria-label="Bằng chứng (tùy chọn)" className="space-y-3 rounded-2xl border border-slate-200 p-3">
-        <div>
-          <h2 className="text-base font-bold">Bằng chứng (tùy chọn)</h2>
-          <p className="text-sm text-slate-600">Càng cụ thể, báo cáo càng đáng tin. Chỉ tóm tắt được chia sẻ, không kèm danh tính.</p>
-        </div>
+      </section>
+      <section aria-label="Bằng chứng (tùy chọn)" className="sm-card p-4">
+        <button type="button" aria-expanded={evOpen} onClick={() => setEvOpen((o) => !o)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left">
+          <span>
+            <span className="block text-base font-bold">Bằng chứng (tùy chọn)</span>
+            <span className="block text-sm text-slate-600">Càng cụ thể, báo cáo càng đáng tin. Chỉ tóm tắt được chia sẻ, không kèm danh tính.</span>
+          </span>
+          <span aria-hidden className="text-xl text-brand">{evOpen ? '−' : '+'}</span>
+        </button>
+        {evOpen && <div className="space-y-3 pt-3">
         <fieldset>
           <legend className="mb-1 text-sm font-semibold">Bị tiếp cận qua</legend>
           <div className="flex flex-wrap gap-1.5">
@@ -221,7 +232,7 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
           <div className="flex justify-between text-sm text-slate-500"><span>SĐT, STK, email, link được tự động che. Tên và địa chỉ thì không, hãy tự xóa.</span><span>{excerpt.length}/{MAX_EXCERPT}</span></div>
         </div>
         <div>
-          <label className={`block cursor-pointer rounded-xl border-2 border-dashed border-slate-300 py-2.5 text-center text-sm font-semibold ${shots.length >= MAX_SHOTS ? 'opacity-50' : ''}`}>
+          <label className={`relative block cursor-pointer rounded-xl border-2 border-dashed border-slate-300 py-2.5 text-center text-sm font-semibold ${shots.length >= MAX_SHOTS ? 'opacity-50' : ''}`}>
             🖼️ Thêm ảnh chụp màn hình ({shots.length}/{MAX_SHOTS})
             <input type="file" accept="image/*" multiple disabled={shots.length >= MAX_SHOTS} className="sr-only" aria-label="Thêm ảnh chụp màn hình" onChange={(e) => { addShots(e.target.files); e.target.value = ''; }} />
           </label>
@@ -231,12 +242,13 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
               {shots.map((s, i) => (
                 <li key={s.url} className="relative">
                   <img src={s.url} alt={`Ảnh chụp ${i + 1}`} className="h-16 w-16 rounded-lg border border-slate-300 object-cover" />
-                  <button type="button" aria-label={`Bỏ ảnh ${i + 1}`} onClick={() => setShots((x) => x.filter((y) => y !== s))} className="absolute -right-1.5 -top-1.5 h-6 w-6 rounded-full bg-slate-800 text-sm text-white">✕</button>
+                  <button type="button" aria-label={`Bỏ ảnh ${i + 1}`} onClick={() => { URL.revokeObjectURL(s.url); setShots((x) => x.filter((y) => y !== s)); }} className="absolute -right-1.5 -top-1.5 h-6 w-6 rounded-full bg-slate-800 text-sm text-white">✕</button>
                 </li>
               ))}
             </ul>
           )}
         </div>
+        </div>}
       </section>
       <p className="text-sm text-slate-600">Báo cáo sai sự thật có thể gây hại cho người khác.</p>
       {errors.send && <p role="alert" className="text-sm text-risk-high">{errors.send}</p>}

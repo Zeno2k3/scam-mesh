@@ -93,16 +93,61 @@ describe('phone navigation keys', () => {
 });
 
 describe('statistics, evidence and QR', () => {
-  it('Thống kê lists masked seeded indicators with filters and never raw values', async () => {
+  it('Hướng dẫn shows what to do, including after losing money, plus scenario cards', async () => {
     setup();
     fireEvent.click(screen.getByText('Scam Mesh'));
-    fireEvent.click(await screen.findByRole('button', { name: /Thống kê/ }));
-    const list = await screen.findByRole('region', { name: 'Danh sách bị báo cáo' });
-    expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(3);
-    expect(list.textContent).toContain('khuyen-mai-vcb.example');
-    expect(list.textContent).not.toMatch(/0011 ?2233|001122334455|0911 ?000 ?101/);
+    fireEvent.click(await screen.findByRole('button', { name: /Hướng dẫn/ }));
+    await screen.findByRole('heading', { name: 'Hướng dẫn' });
+    expect(screen.getByRole('region', { name: 'Nếu đã lỡ chuyển tiền hoặc lộ thông tin' }).textContent).toMatch(/tổng đài ngân hàng/);
+    const cards = within(screen.getByRole('region', { name: 'Theo kiểu lừa đảo' })).getAllByRole('article');
+    expect(cards.length).toBe(5);
+  });
+
+  it('the bell at the top right opens alerts (no Cảnh báo tab at the bottom), Cài đặt tab is at the bottom', async () => {
+    setup();
+    fireEvent.click(screen.getByText('Scam Mesh'));
+    const nav = await screen.findByRole('navigation', { name: 'Điều hướng' });
+    expect(within(nav).queryByRole('button', { name: /Cảnh báo/ })).toBeNull();
+    expect(within(nav).getByRole('button', { name: /Cài đặt/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cảnh báo' }));
+    expect(await screen.findByRole('heading', { name: 'Cảnh báo' })).toBeTruthy();
+    back();
+    expect(await screen.findByRole('heading', { name: 'Tra cứu' })).toBeTruthy();
+  });
+
+  it('Cài đặt: demo sign-up validates, signs in, signs out; Back leaves the form', async () => {
+    setup();
+    fireEvent.click(screen.getByText('Scam Mesh'));
+    fireEvent.click(await screen.findByRole('button', { name: /Cài đặt/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Đăng ký' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+    expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(2);
+    back();
+    expect(await screen.findByRole('heading', { name: 'Cài đặt' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    fireEvent.change(screen.getByLabelText('Số điện thoại hoặc email'), { target: { value: '0912345678' } });
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'matkhau-demo' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Đăng nhập' }).at(-1)!);
+    expect(await screen.findByText('Đã đăng nhập (mô phỏng)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    expect(await screen.findByRole('button', { name: 'Đăng ký' })).toBeTruthy();
+  });
+
+  it('switching lookup type clears what was typed, and STK needs a bank before checking', async () => {
+    setup();
+    fireEvent.click(screen.getByText('Scam Mesh'));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Link' }));
+    fireEvent.change(screen.getByLabelText('Giá trị cần kiểm tra'), { target: { value: 'https://abc.example/' } });
     fireEvent.click(screen.getByRole('radio', { name: 'STK' }));
-    for (const li of within(list).getAllByRole('listitem')) expect(li.textContent).toMatch(/STK/);
+    expect((screen.getByLabelText('Số tài khoản') as HTMLInputElement).value).toBe('');
+    fireEvent.change(screen.getByLabelText('Số tài khoản'), { target: { value: '001122334455' } });
+    expect((screen.getByRole('button', { name: 'Kiểm tra' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn Vietcombank' }));
+    fireEvent.change(screen.getByLabelText(/Tên chủ tài khoản/), { target: { value: 'NGUYEN VAN A' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
+    const res = await screen.findByRole('region', { name: 'Kết quả tra cứu' });
+    expect(res.textContent).toMatch(/Vietcombank/);
+    expect(res.textContent).toMatch(/NGUYEN VAN A/);
   });
 
   it('a seeded link shows the evidence people shared, plus technical signs, separate from the community level', async () => {
@@ -136,6 +181,7 @@ describe('statistics, evidence and QR', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Báo cáo/ }));
     fireEvent.change(await screen.findByLabelText('Giá trị cần báo cáo'), { target: { value: '0966123456' } });
     fireEvent.change(screen.getByLabelText('Kịch bản'), { target: { value: 'IMPERSONATE_POLICE' } });
+    fireEvent.click(screen.getByRole('button', { name: /Bằng chứng \(tùy chọn\)/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tin nhắn SMS' }));
     fireEvent.click(screen.getByRole('button', { name: 'Đòi mã OTP' }));
     fireEvent.change(screen.getByLabelText('Trích đoạn tin nhắn hoặc lời thoại'), { target: { value: 'Gọi 0988777666 ngay' } });

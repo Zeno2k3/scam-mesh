@@ -4,6 +4,8 @@ import { linkSigns, phoneSigns, hostOf, type Sign } from '../lookup/signals.ts';
 import { parseQrPayload, type QrContent } from '../lookup/qrParse.ts';
 import { CHANNEL_LABEL, SIGN_LABEL } from '../util/evidence.ts';
 import { QrScan } from './QrScan.tsx';
+import { BankPicker } from './BankPicker.tsx';
+import { BANK_LIST } from '../lookup/banks.ts';
 import { BusError, normalizeIndicator, type IndicatorType, type LookupResult, type SignalBus } from '@scam-mesh/core';
 import { RANGE_LABEL, TYPE_LABEL, clockTime, scenarioName } from '../util/format.ts';
 import { AdviceList, RiskBadge } from './RiskBadge.tsx';
@@ -65,6 +67,9 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
   const [result, setResult] = useState<Shown | null>(null);
   const [qrText, setQrText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [bankBin, setBankBin] = useState('');
+  const [holder, setHolder] = useState('');
+  const [holderError, setHolderError] = useState<string | null>(null);
 
   const type: IndicatorType = mode === 'qr' ? 'url' : mode;
 
@@ -97,8 +102,24 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
     }
   };
 
+  const clearAll = () => {
+    setValue('');
+    setError(null);
+    setResult(null);
+    setQrText(null);
+    setBankBin('');
+    setHolder('');
+    setHolderError(null);
+    setFailed(false);
+  };
+
   const submit = () => {
     setResult(null);
+    if (mode === 'bank') {
+      if (!bankBin) return setError('Chọn ngân hàng của tài khoản.');
+      if (holder.trim() !== '' && !/^[\p{L}\s.'-]{2,60}$/u.test(holder.trim())) return setHolderError('Tên chủ tài khoản chỉ gồm chữ cái và dấu cách, tối đa 60 ký tự.');
+      setHolderError(null);
+    }
     void run(type, value, null);
   };
 
@@ -118,9 +139,10 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
   return (
     <div className="space-y-3 p-4">
       <h1 className="text-2xl font-bold">Tra cứu</h1>
+      <section aria-label="Nhập để tra cứu" className="sm-card space-y-3 p-4">
       <div role="radiogroup" aria-label="Loại" className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
         {MODES.map((m) => (
-          <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => { setMode(m.id); setError(null); setResult(null); setQrText(null); }} className={`rounded-lg py-2 text-base font-semibold ${mode === m.id ? 'bg-white shadow text-brand' : 'text-slate-600'}`}>
+          <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => { setMode(m.id); clearAll(); }} className={`rounded-lg py-2 text-base font-semibold ${mode === m.id ? 'bg-white shadow text-brand' : 'text-slate-600'}`}>
             {m.label}
           </button>
         ))}
@@ -134,24 +156,41 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
       ) : (
         <>
           <p className="text-[15px] text-slate-600">Kiểm tra số điện thoại, số tài khoản hoặc link trước khi nghe máy, bấm link hay chuyển tiền.</p>
+          {mode === 'bank' && (
+            <div className="space-y-2">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600">Ngân hàng</h2>
+              <BankPicker value={bankBin} onChange={(v) => { setBankBin(v); setError(null); setResult(null); }} />
+            </div>
+          )}
           <div>
+            {mode === 'bank' && <label htmlFor="acct" className="mb-1 block text-sm font-bold uppercase tracking-wide text-slate-600">Số tài khoản</label>}
             <input
+              id="acct"
               value={value}
               onChange={(e) => { setValue(e.target.value); setError(null); }}
               onKeyDown={(e) => e.key === 'Enter' && submit()}
               inputMode={type === 'url' ? 'url' : 'numeric'}
               placeholder={PLACEHOLDER[type]}
-              aria-label="Giá trị cần kiểm tra"
+              aria-label={mode === 'bank' ? undefined : 'Giá trị cần kiểm tra'}
               aria-invalid={error !== null}
               className={`w-full rounded-xl border px-3 py-3 text-lg ${error ? 'border-risk-high' : 'border-slate-300'}`}
             />
             {error && <p role="alert" className="mt-1 text-sm text-risk-high">{error}</p>}
           </div>
-          <button type="button" disabled={busy || value.trim() === ''} onClick={submit} className="w-full rounded-xl bg-brand py-3 text-lg font-bold text-white disabled:opacity-50">
+          {mode === 'bank' && (
+            <div>
+              <label htmlFor="holder" className="mb-1 block text-sm font-bold uppercase tracking-wide text-slate-600">Tên chủ tài khoản (nếu có)</label>
+              <input id="holder" value={holder} onChange={(e) => { setHolder(e.target.value); setHolderError(null); }} aria-invalid={holderError !== null} placeholder="Ví dụ: NGUYEN VAN A" className={`w-full rounded-xl border px-3 py-3 text-lg ${holderError ? 'border-risk-high' : 'border-slate-300'}`} />
+              {holderError && <p role="alert" className="mt-1 text-sm text-risk-high">{holderError}</p>}
+              <p className="mt-1 text-sm text-slate-500">Tên người nhận được cung cấp cho bạn. Không gửi đi đâu, chỉ để bạn đối chiếu bên dưới.</p>
+            </div>
+          )}
+          <button type="button" disabled={busy || value.trim() === '' || (mode === 'bank' && !bankBin)} onClick={submit} className="w-full rounded-xl bg-brand py-3 text-lg font-bold text-white disabled:opacity-50">
             {busy ? 'Đang kiểm tra…' : 'Kiểm tra'}
           </button>
         </>
       )}
+      </section>
       {mode === 'qr' && error && <p role="alert" className="text-sm text-risk-high">{error}</p>}
       {mode === 'qr' && busy && <p className="text-sm text-slate-600">Đang kiểm tra…</p>}
       {failed && <p role="alert" className="text-sm text-risk-high">Không kết nối được. Vui lòng thử lại.</p>}
@@ -160,10 +199,10 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
       )}
 
       {r && result && (
-        <section aria-label="Kết quả tra cứu" className={`space-y-3 rounded-2xl border p-4 ${r.level === 'HIGH_RISK' ? 'border-risk-high bg-risk-high-bg' : r.level === 'SUSPICIOUS' ? 'border-amber-300 bg-risk-warn-bg' : 'border-slate-200 bg-risk-none-bg'}`}>
+        <section aria-label="Kết quả tra cứu" className={`space-y-3 rounded-2xl border border-l-8 p-4 shadow-sm ${r.level === 'HIGH_RISK' ? 'border-risk-high bg-risk-high-bg' : r.level === 'SUSPICIOUS' ? 'border-amber-400 bg-risk-warn-bg' : 'border-slate-300 bg-white'}`}>
           <div className="flex items-center justify-between">
             <RiskBadge level={r.level} />
-            <span className="font-mono text-base">{r.masked}</span>
+            <span className="font-mono text-lg font-bold">{r.masked}</span>
           </div>
           {r.level === 'UNKNOWN' ? (
             <p className="text-[15px]">Chưa có báo cáo nào. Điều này <b>không</b> có nghĩa là an toàn.</p>
@@ -193,7 +232,7 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
               )}
             </div>
           )}
-          <TechSigns r={r} signs={result.signs} qr={result.qr} value={result.value} />
+          <TechSigns r={r} signs={result.signs} qr={result.qr} bank={mode === 'bank' ? { name: BANK_LIST.find((x) => x.bin === bankBin)?.name ?? '', holder: holder.trim().toUpperCase() } : null} />
           <div>
             <h2 className="mb-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">Nên làm</h2>
             <AdviceList advice={r.advice} />
@@ -237,13 +276,13 @@ function QrCard({ q }: { q: QrContent }) {
   );
 }
 
-function TechSigns({ r, signs, qr, value }: { r: LookupResult; signs: Sign[]; qr: QrContent | null; value: string }) {
-  void value;
+function TechSigns({ r, signs, qr, bank }: { r: LookupResult; signs: Sign[]; qr: QrContent | null; bank: { name: string; holder: string } | null }) {
   if (r.type === 'bank') {
     return (
       <div className="rounded-xl bg-white/70 p-3 text-sm">
         <h2 className="mb-1 font-bold uppercase tracking-wide text-slate-600">Lưu ý với số tài khoản</h2>
         <ul className="list-inside list-disc space-y-0.5">
+          {bank && <li>Bạn tra: <b>{bank.name}</b>{bank.holder ? <> · chủ tài khoản <b>{bank.holder}</b></> : null}. Khi chuyển, tên hiện trên app ngân hàng phải <b>khớp</b> với tên này; nếu khác, dừng lại.</li>}
           <li>Tra cứu theo số tài khoản, <b>chưa phân biệt ngân hàng</b>{qr?.kind === 'vietqr' && qr.bank ? ` (mã này thuộc ${qr.bank})` : ''}.</li>
           <li>Trước khi chuyển, đối chiếu tên chủ tài khoản trên app ngân hàng với người bạn định trả.</li>
           <li>Chưa có báo cáo không có nghĩa là an toàn.</li>

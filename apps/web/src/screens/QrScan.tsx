@@ -97,7 +97,7 @@ export function QrScan(props: { onText(text: string): void }) {
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => { setError(null); setMode('camera'); }} className="rounded-xl bg-brand py-3 font-bold text-white">📷 Quét bằng camera</button>
-          <label className="cursor-pointer rounded-xl border-2 border-brand py-3 text-center font-bold text-brand">
+          <label className="relative cursor-pointer rounded-xl border-2 border-brand py-3 text-center font-bold text-brand">
             🖼️ Chọn ảnh QR
             <input type="file" accept="image/*" className="sr-only" aria-label="Chọn ảnh chứa mã QR" onChange={(e) => { void pickFile(e.target.files?.[0]); e.target.value = ''; }} />
           </label>

@@ -17,7 +17,7 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 
 | AC | Kiểm gì | Local | Remote | Ghi chú | QA độc lập |
 |---|---|---|---|---|---|
-| SM-041 AC1 | Thấy 4 tab Tra cứu · Báo cáo · Thống kê · Cảnh báo (v0.4: đổi tên từ "Đang lan rộng") | ✅ | 🟡 | | ⬜ |
+| SM-041 AC1 | Thấy 4 tab Tra cứu · Báo cáo · Hướng dẫn · Cài đặt, chuông Cảnh báo ở góc trên phải (v0.4) | ✅ | 🟡 | | ⬜ |
 | SM-041 AC3 | deviceId giữ khi tải lại; A và B là 2 thiết bị | 🟡 | ⬜ | Test bus + helper Device | ⬜ |
 | SM-041 AC4 | `?label=` hiện phía trên khung | ✅ | ✅ | | ⬜ |
 | SM-042 AC1 | Kết quả ≤ 1 giây | 🟡 | ⬜ | Hiện gần như tức thì khi chạy tay; **chưa đo thời gian cụ thể** | ⬜ |
@@ -93,4 +93,6 @@ Trạng thái: ✅ có test tự động hoặc đã chạy thật · 🟡 chỉ
 | QR-4 | Độ chính xác dấu hiệu kỹ thuật (link/SĐT) | 🟡 | Là heuristic, có thể sót hoặc báo nhầm; chỉ gợi ý |
 | EVD-1 | Báo cáo kèm bằng chứng; xem trước không lộ số/email trong trích đoạn | ✅ | `Nav.test.tsx`, `evidence.test.ts` |
 | EVD-2 | Tra cứu hiện tổng hợp bằng chứng (không lộ giá trị thô) | ✅ | `Nav.test.tsx` |
-| STAT-1 | Thống kê: tổng quan, lọc, danh sách đã che | ✅ | `Nav.test.tsx` |
+| GUIDE-1 | Hướng dẫn: 3 bước, khối "đã lỡ chuyển tiền", 5 thẻ kiểu lừa đảo | ✅ | `Nav.test.tsx` |
+| SET-1 | Cài đặt: đăng ký/đăng nhập mô phỏng có kiểm tra, đăng xuất, công tắc cảnh báo | 🟡 | Form có test; công tắc chưa có test riêng |
+| BANK-1 | Tra STK có chọn ngân hàng + tên chủ TK; đổi loại thì xóa ô nhập | ✅ | `Nav.test.tsx` |

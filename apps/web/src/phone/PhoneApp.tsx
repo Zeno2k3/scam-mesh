@@ -6,6 +6,7 @@ import type { AlertEntry } from '../util/alerts.ts';
 import { scenarioName } from '../util/format.ts';
 import { surfaceForAlert } from '../util/routing.ts';
 import { ScamMeshApp, type Avoided, type Tab } from '../screens/ScamMeshApp.tsx';
+import type { DemoUser } from '../screens/Settings.tsx';
 import type { ReportPrefill } from '../screens/Report.tsx';
 import { CallScreen } from './CallScreen.tsx';
 import { HeadsUp } from './HeadsUp.tsx';
@@ -25,6 +26,9 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [avoided, setAvoided] = useState<Avoided | null>(null);
   const [unread, setUnread] = useState<string[]>([]);
+  const [user, setUser] = useState<DemoUser | null>(null);
+  const [notifyOn, setNotifyOn] = useState(true);
+  const notifyRef = useRef(true);
 
   const foreground = foregroundOf(os);
   const fgRef = useRef(foreground);
@@ -32,6 +36,7 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
   useEffect(() => {
     fgRef.current = foreground;
     tabRef.current = tab;
+    notifyRef.current = notifyOn;
   });
 
   const onAlert = useCallback((alert: Alert, popup: boolean) => {
@@ -39,6 +44,7 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
     if (surface === 'none') return;
     const viewingAlerts = fgRef.current === 'scam-mesh' && tabRef.current === 'alerts';
     if (!viewingAlerts) setUnread((u) => [...u, alert.id]);
+    if (!notifyRef.current) return; // muted in Settings: still listed under the bell, no popup or heads-up
     if (surface === 'in-app') {
       setPopups((q) => [...q, { alert, receivedAt: Date.now() }]);
       return;
@@ -173,6 +179,10 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
             setAvoided(null);
           }}
           loadError={loadError}
+          user={user}
+          onUser={setUser}
+          notifyOn={notifyOn}
+          onNotify={setNotifyOn}
         />
       )}
 

@@ -42,7 +42,7 @@
 ## 4. App Scam Mesh trong khung (SM-041, 042, 043, 046, 047)
 
 ### 4.1 Thanh điều hướng
-4 tab đáy: **Tra cứu · Báo cáo · Thống kê · Cảnh báo** (tab "Đang lan rộng" cũ đổi thành "Thống kê", xem §4.7). Tab Cảnh báo có huy hiệu số chưa đọc.
+4 tab đáy: **Tra cứu · Báo cáo · Hướng dẫn · Cài đặt**. Cảnh báo chuyển lên **chuông ở góc trên bên phải** (huy hiệu số chưa đọc); tab "Đang lan rộng" cũ thành "Hướng dẫn" (xem §4.7). Tab Cảnh báo có huy hiệu số chưa đọc.
 
 ### 4.2 Tra cứu (SM-042, SM-79)
 - Chọn loại (SĐT / STK / Link), ô nhập, nút "Kiểm tra". Sai định dạng: lỗi đỏ ngay dưới ô, **không gọi bus**.
@@ -74,7 +74,11 @@ Danh sách 24 giờ gần nhất, mới nhất trên cùng, mỗi thẻ có huy 
 
 **Báo cáo có bằng chứng (tùy chọn).** Kênh tiếp cận, thời điểm (thô: hôm nay/tuần/lâu hơn), mức thiệt hại (khoảng, không hiện số tiền), dấu hiệu gặp, trích đoạn ≤ 280 ký tự (SĐT/STK/email/link tự che; tên, địa chỉ không), tối đa 3 ảnh chụp: **bản demo chỉ đếm số ảnh, không tải ảnh lên**. Xem trước liệt kê chính xác phần được chia sẻ.
 
-**Thống kê.** Thay "Đang lan rộng": 6 ô tổng quan (mục bị báo cáo, lượt báo cáo, rủi ro cao, SĐT/STK/Link), lọc theo loại, danh sách xếp hạng giá trị **đã che** (mức, loại, kịch bản, khoảng số báo cáo, lần cuối, cờ "Có bằng chứng"), rồi theo kịch bản 24 giờ (giữ nhãn "Đang lan rộng", thẻ AI mô phỏng). Dữ liệu seed minh họa (9 mục giả) thêm vào mà không tạo cảnh báo hay đổi số đếm kịch bản.
+**Hướng dẫn** (thay "Đang lan rộng"/"Thống kê" theo phản hồi PO ngày 10/12). Ba bước khi gặp tình huống đáng ngờ, khối "Nếu đã lỡ chuyển tiền hoặc lộ thông tin" (gọi tổng đài ngân hàng, giữ bằng chứng, báo công an, đổi mật khẩu, báo cáo trong app), rồi thẻ theo kiểu lừa đảo sắp theo số báo cáo 24 giờ (dấu hiệu + nên làm, nhãn "Đang lan rộng", thẻ AI mô phỏng). Số liệu thống kê theo từng mục (`Trending.stats`) vẫn nằm trong contract nhưng UI điện thoại không hiển thị.
+
+**Cài đặt.** Thẻ tài khoản kiểu app phổ biến: chưa đăng nhập có "Đăng nhập" / "Đăng ký" (form có kiểm tra: SĐT VN hoặc email, mật khẩu ≥ 8, nhập lại, đồng ý điều khoản); đã đăng nhập hiện tên + "Đăng xuất". **Đây là mô phỏng**: không gửi, không kiểm tra với máy chủ, không lưu; form ghi rõ. Công tắc "Hiện cảnh báo lừa đảo mới" hoạt động thật (tắt thì không popup/heads-up, cảnh báo vẫn vào chuông). Mục Quyền riêng tư mô tả dữ liệu được/không được chia sẻ.
+
+**STK.** Tra STK có chọn ngân hàng (ô biểu tượng chữ viết tắt, không dùng logo thương hiệu), số tài khoản và tên chủ tài khoản (tùy chọn, chỉ để đối chiếu trên máy). Dữ liệu cộng đồng vẫn khớp theo số tài khoản, chưa theo ngân hàng. Đổi loại tra cứu thì ô nhập được xóa.
 
 ## 5. Cảnh báo leo thang khi đang gọi (SM-054 phần B, SM-91)
 
