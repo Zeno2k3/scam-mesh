@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   countRange, crossesAlert, lookup, maskIndicator, normalizeIndicator, prepare, prepareReport, redact,
-  report, score, seedState, demoFixtures, webCryptoHasher,
+  report, score, seedState, demoFixtures, trending, webCryptoHasher,
 } from './index.ts';
 
 const hasher = webCryptoHasher('test-pepper');
@@ -88,8 +88,11 @@ describe('score (SM-045)', () => {
     expect(report(state, x, 'device-bbbb').alert).toBeUndefined();
     expect(state.alerts).toHaveLength(1);
     expect(JSON.stringify(state)).not.toMatch(/900000001|900 000 001|secret/);
+    const scenariosBefore = trending(state).scenarios;
     const first = report(state, { ...(await prepare(hasher, 'bank', '12345678')), scenarioId: 'OTHER' }, 'device-aaaa');
     expect(first).toMatchObject({ result: { level: 'SUSPICIOUS' } });
-    expect(first.trending).toBeUndefined();
+    // Statistics change on every accepted report, so the outcome carries them; the scenario trend itself stays untouched.
+    expect(first.trending?.stats?.totals.indicators).toBe(Object.keys(state.indicators).length);
+    expect(first.trending?.scenarios).toEqual(scenariosBefore);
   });
 });

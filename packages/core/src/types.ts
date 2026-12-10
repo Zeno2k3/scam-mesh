@@ -12,6 +12,42 @@ export interface Device {
   role: 'phone' | 'control';
 }
 
+/** How the scammer reached the reporter. */
+export const EVIDENCE_CHANNELS = ['CALL', 'SMS', 'MESSAGING', 'SOCIAL', 'EMAIL', 'WEBSITE', 'QR', 'OTHER'] as const;
+export type EvidenceChannel = (typeof EVIDENCE_CHANNELS)[number];
+/** Coarse on purpose: an exact time could identify the reporter. */
+export const EVIDENCE_WHEN = ['TODAY', 'WEEK', 'OLDER'] as const;
+export type EvidenceWhen = (typeof EVIDENCE_WHEN)[number];
+export const EVIDENCE_LOSS = ['NONE', 'LT_1M', 'M1_10', 'M10_100', 'GT_100M'] as const;
+export type EvidenceLoss = (typeof EVIDENCE_LOSS)[number];
+export const EVIDENCE_SIGNS = [
+  'ASKED_OTP', 'THREATENED', 'URGENT_TRANSFER', 'INSTALL_APP', 'SUSPICIOUS_LINK', 'FAKE_IDENTITY', 'TOO_GOOD_OFFER', 'ASKED_DEPOSIT',
+] as const;
+export type EvidenceSign = (typeof EVIDENCE_SIGNS)[number];
+
+/** Optional, structured, de-identified evidence a reporter chooses to share (opt-in, shown in the preview). */
+export interface ReportEvidence {
+  channel?: EvidenceChannel;
+  when?: EvidenceWhen;
+  loss?: EvidenceLoss;
+  signs?: EvidenceSign[];
+  /** Quoted message/transcript. Redacted again on receipt; names and addresses are NOT detected. */
+  excerpt?: string;
+  /** Number of screenshots the reporter attached on their device. The demo never uploads the images. */
+  attachments?: number;
+}
+
+export interface EvidenceSummary {
+  reportsWithEvidence: number;
+  channels: { channel: EvidenceChannel; count: number }[];
+  signs: { sign: EvidenceSign; count: number }[];
+  /** Reports that said they lost money (no amounts are exposed). */
+  lossReports: number;
+  attachments: number;
+  /** Up to 3 most recent redacted excerpts. */
+  excerpts: string[];
+}
+
 export interface LookupResult {
   type: IndicatorType;
   masked: string;
@@ -20,6 +56,8 @@ export interface LookupResult {
   scenarioId: ScenarioId | null;
   lastReportedAt: number | null;
   advice: string[];
+  /** Present only when at least one report carried evidence. */
+  evidence?: EvidenceSummary;
 }
 
 export interface ReportInput {
@@ -27,6 +65,7 @@ export interface ReportInput {
   value: string;
   scenarioId: ScenarioId;
   description?: string;
+  evidence?: ReportEvidence;
 }
 
 export interface ReportResult {
@@ -65,9 +104,32 @@ export interface AiProposal {
   simulated: true;
 }
 
+export interface IndicatorStat {
+  type: IndicatorType;
+  masked: string;
+  level: RiskLevel;
+  reportCount: CountRange;
+  scenarioId: ScenarioId | null;
+  lastReportedAt: number;
+  withEvidence: boolean;
+}
+
+export interface TrendingStats {
+  totals: {
+    indicators: number;
+    reports: number;
+    highRisk: number;
+    withEvidence: number;
+    byType: Record<IndicatorType, number>;
+  };
+  /** Most reported first; masked values only. */
+  indicators: IndicatorStat[];
+}
+
 export interface Trending {
   scenarios: ScenarioTrend[];
   proposals: AiProposal[];
+  stats?: TrendingStats;
 }
 
 export interface AgentStep {

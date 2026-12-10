@@ -5,8 +5,7 @@ import fastifyStatic from '@fastify/static';
 import {
   approve, assertSlot, BusError, DEFAULT_AGENT_STEP_MS, incomingCall, isValidDeviceId, lookup, parseSignal, playAgent, prepare,
   prepareReport, propose, recentAlerts, report, seedState, simulatedReport, demoFixtures, trending,
-  type BusEvent, type Device, type Hasher, type IndicatorType, type Prepared, type ReportInput, type ReportResult,
-  type ScenarioId,
+  type BusEvent, type Device, type Hasher, type IndicatorType, type PreparedReport, type ReportInput, type ReportResult,
 } from '@scam-mesh/core';
 import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 
@@ -67,7 +66,7 @@ export async function buildApp(options: AppOptions) {
   const phoneIds = () => new Set([...clients].filter((c) => c.role === 'phone').map((c) => c.deviceId));
   const broadcastPresence = () => broadcast({ type: 'presence', phones: phoneIds().size });
 
-  function submit(input: Prepared & { scenarioId: ScenarioId }, reporterId: string): ReportResult {
+  function submit(input: PreparedReport, reporterId: string): ReportResult {
     const outcome = report(state, input, reporterId);
     let notifiedDevices = 0;
     const { alert } = outcome;

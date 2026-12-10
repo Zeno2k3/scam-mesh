@@ -12,6 +12,8 @@ import { HeadsUp } from './HeadsUp.tsx';
 import { HomeScreen, OtherApp } from './HomeScreen.tsx';
 import { NotificationTray } from './NotificationTray.tsx';
 import { PhoneFrame } from './PhoneFrame.tsx';
+import { RecentsScreen } from './RecentsScreen.tsx';
+import { BackStack, BackContext } from './back.ts';
 
 type Prefill = ReportPrefill & { nonce: number };
 
@@ -78,9 +80,32 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
     dispatch({ type: 'open', app: 'scam-mesh' });
     if (tab === 'alerts') setUnread([]);
   };
+  const [backStack] = useState(() => new BackStack());
+  const resetScamMeshState = () => {
+    setTab('lookup');
+    setSelectedAlertId(null);
+    setPopups([]);
+  };
   const goHome = () => {
     setPopups([]);
     dispatch({ type: 'home' });
+  };
+  /** Android-style Back: closes the top-most thing first, then steps back inside the app, then leaves it. */
+  const goBack = () => {
+    if (os.recentsOpen) return dispatch({ type: 'recents', open: false });
+    if (os.trayOpen) return dispatch({ type: 'tray', open: false });
+    if (foreground === 'call') {
+      if (os.call?.phase === 'ringing') return; // a ringing call cannot be dismissed with Back
+      return goHome(); // active call keeps running in the background
+    }
+    if (foreground === 'scam-mesh') {
+      if (popups.length > 0) return setPopups((q) => q.slice(1));
+      if (backStack.handle()) return;
+      if (tab === 'alerts' && selectedAlertId) return setSelectedAlertId(null);
+      if (tab !== 'lookup') return goTab('lookup');
+      return goHome();
+    }
+    if (foreground === 'other-app') return goHome();
   };
   const openNotice = (n: Notice) => {
     dispatch({ type: 'removeNotice', id: n.id });
@@ -108,17 +133,20 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
   void device;
 
   return (
+    <BackContext.Provider value={backStack}>
     <PhoneFrame
       label={label}
       tone={foreground === 'home' || foreground === 'call' ? 'light' : 'dark'}
       noticeCount={os.notices.length}
       trayOpen={os.trayOpen}
       onToggleTray={() => dispatch({ type: 'tray', open: !os.trayOpen })}
-      onHome={() => (os.trayOpen ? dispatch({ type: 'tray', open: false }) : goHome())}
+      onHome={goHome}
+      onBack={goBack}
+      onRecents={() => dispatch({ type: 'recents', open: !os.recentsOpen })}
       callPill={call && !call.front ? { text: `Đang gọi · ${call.masked}`, onClick: () => dispatch({ type: 'showCall' }) } : null}
     >
       {os.app === 'home' && <HomeScreen onOpenScamMesh={openScamMesh} onOpenOther={(name) => dispatch({ type: 'open', app: 'other-app', otherApp: name })} unread={unread.length} />}
-      {os.app === 'other-app' && <OtherApp name={os.otherApp ?? ''} />}
+      {os.app === 'other-app' && <OtherApp name={os.otherApp ?? ''} onBack={goHome} />}
       {os.app === 'scam-mesh' && (
         <ScamMeshApp
           bus={bus}
@@ -181,6 +209,22 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
         />
       )}
 
+      {os.recentsOpen && (
+        <RecentsScreen
+          recents={os.recents}
+          call={os.call}
+          onOpenCall={() => dispatch({ type: 'showCall' })}
+          onOpen={(key) => (key === 'scam-mesh' ? openScamMesh() : dispatch({ type: 'open', app: 'other-app', otherApp: key.replace(/^other:/, '') }))}
+          onClose={(key) => {
+            if (key === 'scam-mesh') resetScamMeshState();
+            dispatch({ type: 'closeApp', key });
+          }}
+          onClearAll={() => {
+            resetScamMeshState();
+            dispatch({ type: 'clearRecents' });
+          }}
+        />
+      )}
       {os.headsUp && (foreground === 'home' || foreground === 'other-app') && (
         <HeadsUp notice={os.headsUp} onOpen={() => openNotice(os.headsUp as Notice)} onHide={hideHeadsUp} />
       )}
@@ -193,5 +237,6 @@ export function PhoneApp({ bus, device }: { bus: SignalBus; device: Device }) {
         />
       )}
     </PhoneFrame>
+    </BackContext.Provider>
   );
 }

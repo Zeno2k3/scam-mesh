@@ -42,7 +42,7 @@
 ## 4. App Scam Mesh trong khung (SM-041, 042, 043, 046, 047)
 
 ### 4.1 Thanh điều hướng
-4 tab đáy: **Tra cứu · Báo cáo · Đang lan rộng · Cảnh báo**. Tab Cảnh báo có huy hiệu số chưa đọc.
+4 tab đáy: **Tra cứu · Báo cáo · Thống kê · Cảnh báo** (tab "Đang lan rộng" cũ đổi thành "Thống kê", xem §4.7). Tab Cảnh báo có huy hiệu số chưa đọc.
 
 ### 4.2 Tra cứu (SM-042, SM-79)
 - Chọn loại (SĐT / STK / Link), ô nhập, nút "Kiểm tra". Sai định dạng: lỗi đỏ ngay dưới ô, **không gọi bus**.
@@ -65,6 +65,16 @@ Danh sách 24 giờ gần nhất, mới nhất trên cùng, mỗi thẻ có huy 
 ### 4.6 Đang lan rộng (SM-047, SM-78)
 - 5 thẻ kịch bản sắp theo số báo cáo 24 giờ giảm dần: tên, số đếm + mũi tên (↑ có báo cáo trong 1 giờ gần nhất, → còn lại), 3 dấu hiệu, 3 hành động. Số đếm sáng nền vàng ngắn khi tăng. Nhãn đỏ "Đang lan rộng" khi vượt ngưỡng.
 - **Thẻ AI đề xuất** hiện **trên cùng**, tách khỏi 5 thẻ kịch bản, viền nét đứt, luôn có hai nhãn: "AI đề xuất · chờ kiểm duyệt" (hoặc "· đã kiểm duyệt") và "MÔ PHỎNG — kết quả dựng sẵn theo kịch bản". Không tắt được.
+
+### 4.7 Bổ sung v0.4 (theo phản hồi PO)
+
+**Phím hệ thống (khung điện thoại).** Thay thanh ngang bằng thanh 3 phím đáy kiểu Samsung One UI: ||| Đa nhiệm · ○ Màn hình chính · ‹ Quay lại; màn hình chính có thanh Tìm kiếm, lưới app có nhãn, chấm trang và hình nền hoàng hôn. Thứ tự Quay lại: đóng màn Đa nhiệm → đóng khay thông báo → đóng popup trong app → (cuộc gọi đang đổ chuông: không làm gì; đang gọi: về màn hình chính, cuộc gọi giữ nền) → bước lùi trong app (kết quả tra cứu/mã QR về ô nhập, xem trước/cảm ơn về form báo cáo, chi tiết cảnh báo về danh sách) → tab khác về Tra cứu → về màn hình chính. Màn ứng dụng giả có nút "‹ Quay lại". Màn Đa nhiệm liệt kê ứng dụng đã mở (mới nhất trước) và cuộc gọi đang chạy; chạm để chuyển, ✕ để đóng (đóng Scam Mesh đưa app về Tra cứu), "Xóa tất cả".
+
+**Tra cứu.** 4 đoạn: SĐT · STK · Link · QR. Chế độ QR: quét bằng camera (`getUserMedia` + jsQR, đọc trên máy), chọn ảnh QR, hoặc 4 mã mẫu (nhãn "mô phỏng"; mã mẫu được tạo và đọc lại qua cùng đường giải mã). Nội dung QR phân loại: link, VietQR/EMVCo (tag 38, GUID A000000727 → mã ngân hàng, STK, tên, số tiền, nội dung; kiểm CRC16, sai CRC thì cảnh báo "có thể đã bị sửa"), tel:, văn bản (không tra cứu). Chỉ giá trị đã trích (link/STK/SĐT) đi vào `bus.lookup`; app **không tự mở link**. Kết quả có thêm: (a) khối "Dấu hiệu kỹ thuật" do máy tự kiểm (link: http, IP, punycode, rút gọn, `@`, đuôi lạm dụng, tên giống thương hiệu, nhiều tên miền con; SĐT: số quốc tế, đầu số tổng đài) — tách khỏi mức rủi ro cộng đồng, không bao giờ nâng/hạ mức, không bao giờ nói "an toàn"; (b) với STK: nhắc chưa phân biệt ngân hàng, đối chiếu tên chủ tài khoản trên app ngân hàng; (c) khối "Bằng chứng người báo cáo chia sẻ" khi có.
+
+**Báo cáo có bằng chứng (tùy chọn).** Kênh tiếp cận, thời điểm (thô: hôm nay/tuần/lâu hơn), mức thiệt hại (khoảng, không hiện số tiền), dấu hiệu gặp, trích đoạn ≤ 280 ký tự (SĐT/STK/email/link tự che; tên, địa chỉ không), tối đa 3 ảnh chụp: **bản demo chỉ đếm số ảnh, không tải ảnh lên**. Xem trước liệt kê chính xác phần được chia sẻ.
+
+**Thống kê.** Thay "Đang lan rộng": 6 ô tổng quan (mục bị báo cáo, lượt báo cáo, rủi ro cao, SĐT/STK/Link), lọc theo loại, danh sách xếp hạng giá trị **đã che** (mức, loại, kịch bản, khoảng số báo cáo, lần cuối, cờ "Có bằng chứng"), rồi theo kịch bản 24 giờ (giữ nhãn "Đang lan rộng", thẻ AI mô phỏng). Dữ liệu seed minh họa (9 mục giả) thêm vào mà không tạo cảnh báo hay đổi số đếm kịch bản.
 
 ## 5. Cảnh báo leo thang khi đang gọi (SM-054 phần B, SM-91)
 

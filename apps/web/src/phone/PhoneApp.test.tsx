@@ -49,7 +49,7 @@ describe('PhoneApp (E2/E3 flows on the local bus)', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     fireEvent.change(input, { target: { value: DEMO_CALLERS.W } });
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
-    await screen.findByText((_, el) => el?.tagName === 'P' && /không có nghĩa là an toàn/.test(el.textContent ?? ''));
+    expect((await screen.findAllByText((_, el) => el?.tagName === "P" && /không có nghĩa là an toàn/.test(el.textContent ?? ""))).length).toBeGreaterThan(0);
     expect(screen.queryByText('An toàn')).toBeNull();
   });
 

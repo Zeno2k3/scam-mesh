@@ -44,7 +44,7 @@ export function CallScreen(props: {
   const scenario = call.scenarioId && call.scenarioId !== 'OTHER' ? SCENARIOS[call.scenarioId].name : scenarioName(call.scenarioId);
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col items-center bg-gradient-to-b from-slate-800 to-slate-950 px-6 pb-14 pt-24 text-white">
+    <div className="absolute inset-0 z-20 flex flex-col items-center bg-gradient-to-b from-slate-800 to-slate-950 px-6 pb-8 pt-24 text-white">
       <span className="absolute right-4 top-12 rounded bg-white/15 px-2 py-0.5 text-[13px]">Mô phỏng</span>
       <div className="text-sm text-slate-300">{ringing ? 'Cuộc gọi đến' : 'Đang trong cuộc gọi'}</div>
       <div className="mt-3 text-[34px] font-semibold tracking-wide">{call.masked}</div>
@@ -81,7 +81,7 @@ export function CallScreen(props: {
       </div>
 
       {showOverlay && behavior && (
-        <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-14 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo đang trong cuộc gọi">
+        <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-8 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo đang trong cuộc gọi">
           <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-sm text-red-100">
             <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[13px]">🛡️</span>
             Scam Mesh
@@ -100,7 +100,7 @@ export function CallScreen(props: {
       )}
 
       {ringing && high && (
-        <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-14 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo cuộc gọi">
+        <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-8 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo cuộc gọi">
           <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-sm text-red-100">
             <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[13px]">🛡️</span>
             Scam Mesh

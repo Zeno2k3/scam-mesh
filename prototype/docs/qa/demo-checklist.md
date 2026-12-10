@@ -17,7 +17,7 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 
 | AC | Kiểm gì | Local | Remote | Ghi chú | QA độc lập |
 |---|---|---|---|---|---|
-| SM-041 AC1 | Thấy 4 tab Tra cứu · Báo cáo · Đang lan rộng · Cảnh báo | ✅ | 🟡 | | ⬜ |
+| SM-041 AC1 | Thấy 4 tab Tra cứu · Báo cáo · Thống kê · Cảnh báo (v0.4: đổi tên từ "Đang lan rộng") | ✅ | 🟡 | | ⬜ |
 | SM-041 AC3 | deviceId giữ khi tải lại; A và B là 2 thiết bị | 🟡 | ⬜ | Test bus + helper Device | ⬜ |
 | SM-041 AC4 | `?label=` hiện phía trên khung | ✅ | ✅ | | ⬜ |
 | SM-042 AC1 | Kết quả ≤ 1 giây | 🟡 | ⬜ | Hiện gần như tức thì khi chạy tay; **chưa đo thời gian cụ thể** | ⬜ |
@@ -77,3 +77,20 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 - Kiểm trên màn chiếu thật, cỡ chữ cuối phòng (SM-107, SM-053 AC1).
 - Quét PII toàn bộ (SM-111) và kiểm log server.
 - Mọi QA độc lập (cột cuối): cần một người khác tác giả chạy lại và đánh dấu.
+
+## Bổ sung v0.4 (phím hệ thống, QR, bằng chứng, thống kê)
+
+Trạng thái: ✅ có test tự động hoặc đã chạy thật · 🟡 chỉ kiểm bằng test/mô phỏng · ⬜ chưa kiểm. Chưa có kiểm thử độc lập.
+
+| Mục | Nội dung | Trạng thái | Ghi chú |
+|---|---|---|---|
+| NAV-1 | Phím ◁ ○ □ hiện ở mọi màn; Back theo thứ tự tray → popup → bước trong app → tab → home | ✅ | `Nav.test.tsx` |
+| NAV-2 | Cuộc gọi đang đổ chuông không thoát được bằng Back/Home | ✅ | `Nav.test.tsx` |
+| NAV-3 | Đa nhiệm: chuyển, đóng một, xóa tất cả | ✅ | `Nav.test.tsx` |
+| QR-1 | Mã mẫu (link, STK có báo cáo, STK lạ, link đầu tư) cho đúng kết quả | ✅ | `lookup.test.ts`, `Nav.test.tsx` |
+| QR-2 | VietQR đọc đúng ngân hàng/STK/CRC, sai CRC cảnh báo | ✅ | `lookup.test.ts` |
+| QR-3 | Quét camera thật và ảnh chụp thật | ⬜ | jsdom không có camera/canvas: cần thử tay trên Chrome và điện thoại thật |
+| QR-4 | Độ chính xác dấu hiệu kỹ thuật (link/SĐT) | 🟡 | Là heuristic, có thể sót hoặc báo nhầm; chỉ gợi ý |
+| EVD-1 | Báo cáo kèm bằng chứng; xem trước không lộ số/email trong trích đoạn | ✅ | `Nav.test.tsx`, `evidence.test.ts` |
+| EVD-2 | Tra cứu hiện tổng hợp bằng chứng (không lộ giá trị thô) | ✅ | `Nav.test.tsx` |
+| STAT-1 | Thống kê: tổng quan, lọc, danh sách đã che | ✅ | `Nav.test.tsx` |

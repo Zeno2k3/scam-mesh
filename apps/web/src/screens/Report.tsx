@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { SCENARIO_IDS, maskIndicator, normalizeIndicator, redact, type IndicatorType, type ReportResult, type ScenarioId, type SignalBus } from '@scam-mesh/core';
+import { useEffect, useState } from 'react';
+import { EVIDENCE_CHANNELS, EVIDENCE_LOSS, EVIDENCE_SIGNS, EVIDENCE_WHEN, SCENARIO_IDS, maskIndicator, normalizeIndicator, redact, type EvidenceChannel, type EvidenceLoss, type EvidenceSign, type EvidenceWhen, type ReportEvidence, type IndicatorType, type ReportResult, type ScenarioId, type SignalBus } from '@scam-mesh/core';
 import { TYPE_LABEL, scenarioName } from '../util/format.ts';
+import { CHANNEL_LABEL, LOSS_LABEL, SIGN_LABEL, WHEN_LABEL } from '../util/evidence.ts';
+import { useBackHandler } from '../phone/back.ts';
 import { TypePicker, FIELD_ERROR, validateValue } from './Lookup.tsx';
 import { RiskBadge } from './RiskBadge.tsx';
 
@@ -14,6 +16,13 @@ export interface ReportPrefill {
 
 type Step = 'form' | 'preview' | 'thanks';
 
+const MAX_SHOTS = 3;
+const MAX_EXCERPT = 280;
+
+interface Shot { name: string; url: string }
+
+const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-slate-700'}`;
+
 export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefill }) {
   const [type, setType] = useState<IndicatorType>(prefill.type ?? 'phone');
   const [value, setValue] = useState(prefill.value ?? '');
@@ -23,6 +32,50 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
   const [errors, setErrors] = useState<{ value?: string; scenario?: string; send?: string }>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ReportResult | null>(null);
+  const [channel, setChannel] = useState<EvidenceChannel | ''>('');
+  const [when, setWhen] = useState<EvidenceWhen | ''>('');
+  const [loss, setLoss] = useState<EvidenceLoss | ''>('');
+  const [signs, setSigns] = useState<EvidenceSign[]>([]);
+  const [excerpt, setExcerpt] = useState('');
+  const [shots, setShots] = useState<Shot[]>([]);
+
+  // Thumbnails are local object URLs only; the demo never uploads the pictures.
+  useEffect(() => () => shots.forEach((s) => URL.revokeObjectURL(s.url)), [shots]);
+
+  const resetForm = () => {
+    setStep('form'); setValue(''); setDescription(''); setScenarioId(''); setResult(null);
+    setChannel(''); setWhen(''); setLoss(''); setSigns([]); setExcerpt(''); setShots([]);
+  };
+
+  useBackHandler(() => {
+    if (step === 'preview') {
+      setStep('form');
+      return true;
+    }
+    if (step === 'thanks') {
+      resetForm();
+      return true;
+    }
+    return false;
+  });
+
+  const evidence = (): ReportEvidence | undefined => {
+    const e: ReportEvidence = {};
+    if (channel) e.channel = channel;
+    if (when) e.when = when;
+    if (loss) e.loss = loss;
+    if (signs.length) e.signs = signs;
+    if (excerpt.trim()) e.excerpt = excerpt.trim();
+    if (shots.length) e.attachments = shots.length;
+    return Object.keys(e).length ? e : undefined;
+  };
+  const toggleSign = (s: EvidenceSign) => setSigns((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s]));
+  const addShots = (files: FileList | null) => {
+    if (!files) return;
+    const room = MAX_SHOTS - shots.length;
+    const added = Array.from(files).filter((f) => f.type.startsWith('image/')).slice(0, room).map((f) => ({ name: f.name, url: URL.createObjectURL(f) }));
+    setShots((x) => [...x, ...added]);
+  };
 
   const ready = value.trim() !== '' && scenarioId !== '';
 
@@ -42,7 +95,7 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
     if (scenarioId === '') return;
     setBusy(true);
     try {
-      setResult(await bus.report({ type, value, scenarioId, description: description.trim() === '' ? undefined : description }));
+      setResult(await bus.report({ type, value, scenarioId, description: description.trim() === '' ? undefined : description, evidence: evidence() }));
       setStep('thanks');
     } catch (e) {
       const code = (e as { code?: string }).code;
@@ -68,7 +121,7 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
           <RiskBadge level={result.level} />
         </div>
         {result.status === 'accepted' && <p className="text-[15px]">Đã cảnh báo <b>{result.notifiedDevices}</b> thiết bị đang trực tuyến.</p>}
-        <button type="button" onClick={() => { setStep('form'); setValue(''); setDescription(''); setScenarioId(''); setResult(null); }} className="w-full rounded-xl border-2 border-slate-900 py-2.5 font-bold">
+        <button type="button" onClick={resetForm} className="w-full rounded-xl border-2 border-slate-900 py-2.5 font-bold">
           Báo cáo giá trị khác
         </button>
       </div>
@@ -86,12 +139,18 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
             <li>Loại: {TYPE_LABEL[type]}</li>
             <li>Giá trị đã che: <span className="font-mono">{masked}</span></li>
             <li>Kịch bản: {scenarioName(scenarioId === '' ? null : scenarioId)}</li>
+            {channel && <li>Kênh tiếp cận: {CHANNEL_LABEL[channel]}</li>}
+            {when && <li>Thời điểm: {WHEN_LABEL[when]}</li>}
+            {loss && <li>Thiệt hại: {LOSS_LABEL[loss]} (không hiển thị số tiền)</li>}
+            {signs.length > 0 && <li>Dấu hiệu: {signs.map((s) => SIGN_LABEL[s]).join(', ')}</li>}
+            {excerpt.trim() !== '' && <li>Trích đoạn (đã ẩn thông tin nhạy cảm): “{redact(excerpt.trim()).slice(0, MAX_EXCERPT)}”</li>}
+            {shots.length > 0 && <li>{shots.length} ảnh chụp: chỉ ghi số lượng, demo không tải ảnh lên</li>}
           </ul>
         </section>
         <section className="rounded-2xl border border-slate-300 bg-slate-50 p-3">
           <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">Không bao giờ chia sẻ</h2>
           <ul className="mt-1 list-inside list-disc text-[15px]">
-            <li>Danh tính của bạn</li><li>Thiết bị của bạn</li><li>Vị trí của bạn</li><li>Nội dung mô tả của bạn</li>
+            <li>Danh tính của bạn</li><li>Thiết bị của bạn</li><li>Vị trí của bạn</li><li>Nội dung mô tả của bạn</li>{shots.length > 0 && <li>Nội dung ảnh chụp</li>}
           </ul>
           {description.trim() !== '' && (
             <p className="mt-2 rounded-lg bg-white p-2 text-sm text-slate-600">Mô tả (đã ẩn thông tin, không hiển thị cho người khác): {redact(description)}</p>
@@ -128,6 +187,57 @@ export function Report({ bus, prefill }: { bus: SignalBus; prefill: ReportPrefil
         <textarea value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} aria-label="Mô tả (tùy chọn)" placeholder="Mô tả ngắn (tùy chọn)" rows={3} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base" />
         <div className="text-right text-sm text-slate-500">{description.length}/500</div>
       </div>
+      <section aria-label="Bằng chứng (tùy chọn)" className="space-y-3 rounded-2xl border border-slate-200 p-3">
+        <div>
+          <h2 className="text-base font-bold">Bằng chứng (tùy chọn)</h2>
+          <p className="text-sm text-slate-600">Càng cụ thể, báo cáo càng đáng tin. Chỉ tóm tắt được chia sẻ, không kèm danh tính.</p>
+        </div>
+        <fieldset>
+          <legend className="mb-1 text-sm font-semibold">Bị tiếp cận qua</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {EVIDENCE_CHANNELS.map((c) => <button key={c} type="button" aria-pressed={channel === c} onClick={() => setChannel(channel === c ? '' : c)} className={chip(channel === c)}>{CHANNEL_LABEL[c]}</button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-1 text-sm font-semibold">Khi nào</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {EVIDENCE_WHEN.map((w) => <button key={w} type="button" aria-pressed={when === w} onClick={() => setWhen(when === w ? '' : w)} className={chip(when === w)}>{WHEN_LABEL[w]}</button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-1 text-sm font-semibold">Thiệt hại</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {EVIDENCE_LOSS.map((l) => <button key={l} type="button" aria-pressed={loss === l} onClick={() => setLoss(loss === l ? '' : l)} className={chip(loss === l)}>{LOSS_LABEL[l]}</button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-1 text-sm font-semibold">Dấu hiệu bạn gặp</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {EVIDENCE_SIGNS.map((s) => <button key={s} type="button" aria-pressed={signs.includes(s)} onClick={() => toggleSign(s)} className={chip(signs.includes(s))}>{SIGN_LABEL[s]}</button>)}
+          </div>
+        </fieldset>
+        <div>
+          <textarea value={excerpt} maxLength={MAX_EXCERPT} onChange={(e) => setExcerpt(e.target.value)} aria-label="Trích đoạn tin nhắn hoặc lời thoại" placeholder="Dán đoạn tin nhắn hoặc lời thoại lừa đảo (tùy chọn)" rows={3} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base" />
+          <div className="flex justify-between text-sm text-slate-500"><span>SĐT, STK, email, link được tự động che. Tên và địa chỉ thì không, hãy tự xóa.</span><span>{excerpt.length}/{MAX_EXCERPT}</span></div>
+        </div>
+        <div>
+          <label className={`block cursor-pointer rounded-xl border-2 border-dashed border-slate-300 py-2.5 text-center text-sm font-semibold ${shots.length >= MAX_SHOTS ? 'opacity-50' : ''}`}>
+            🖼️ Thêm ảnh chụp màn hình ({shots.length}/{MAX_SHOTS})
+            <input type="file" accept="image/*" multiple disabled={shots.length >= MAX_SHOTS} className="sr-only" aria-label="Thêm ảnh chụp màn hình" onChange={(e) => { addShots(e.target.files); e.target.value = ''; }} />
+          </label>
+          <p className="mt-1 text-sm text-slate-500">Bản demo chỉ đếm số ảnh, không tải ảnh lên. Hãy tự giữ ảnh gốc để trình báo công an khi cần.</p>
+          {shots.length > 0 && (
+            <ul className="mt-2 flex gap-2">
+              {shots.map((s, i) => (
+                <li key={s.url} className="relative">
+                  <img src={s.url} alt={`Ảnh chụp ${i + 1}`} className="h-16 w-16 rounded-lg border border-slate-300 object-cover" />
+                  <button type="button" aria-label={`Bỏ ảnh ${i + 1}`} onClick={() => setShots((x) => x.filter((y) => y !== s))} className="absolute -right-1.5 -top-1.5 h-6 w-6 rounded-full bg-slate-800 text-sm text-white">✕</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
       <p className="text-sm text-slate-600">Báo cáo sai sự thật có thể gây hại cho người khác.</p>
       {errors.send && <p role="alert" className="text-sm text-risk-high">{errors.send}</p>}
       <button type="button" disabled={!ready} onClick={preview} className="w-full rounded-xl bg-brand py-3 text-lg font-bold text-white disabled:opacity-50">Xem trước</button>

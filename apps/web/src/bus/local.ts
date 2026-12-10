@@ -2,8 +2,8 @@
 import {
   approve, assertSlot, BusError, DEFAULT_AGENT_STEP_MS, incomingCall, isStoreState, isValidDeviceId, lookup, parseSignal, playAgent, prepare,
   prepareReport, propose, recentAlerts, report, seedState, simulatedReport, trending, webCryptoHasher,
-  type Alert, type BusEvent, type Device, type DemoControls, type Prepared, type ReportInput, type ReportResult,
-  type ScenarioId, type SignalBus, type StoreState,
+  type Alert, type BusEvent, type Device, type DemoControls, type PreparedReport, type ReportInput, type ReportResult,
+  type SignalBus, type StoreState,
 } from '@scam-mesh/core';
 import { Emitter } from './emitter.ts';
 import { DEMO_FIXTURES } from './fixtures.ts';
@@ -146,7 +146,7 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
   }, HEARTBEAT_MS);
   queueMicrotask(refreshPresence);
 
-  async function submit(input: Prepared & { scenarioId: ScenarioId }, reporterId: string): Promise<ReportResult> {
+  async function submit(input: PreparedReport, reporterId: string): Promise<ReportResult> {
     const outcome = await update((state) => report(state, input, reporterId));
     let notifiedDevices = 0;
     if (outcome.alert) {

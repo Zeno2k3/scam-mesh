@@ -2,19 +2,23 @@
 import { AGENT_PROPOSAL } from './agent.ts';
 import type { Hasher } from './hmac.ts';
 import { maskIndicator, normalizeIndicator } from './normalize.ts';
+import { redact } from './redact.ts';
 import { adviceFor, SCENARIO_IDS, TREND_SCENARIOS } from './scenarios.ts';
 import { countRange, crossesAlert, DEFAULT_THRESHOLDS, score } from './score.ts';
 import { SEED_X_REPORTERS } from './seed.ts';
 import {
-  BusError, SIGNAL_CODES,
-  type AiProposal, type Alert, type CallSignal, type IncomingCall, type IndicatorType,
-  type LookupResult, type ReportInput, type ReportResult, type ScenarioId, type Trending,
+  BusError, EVIDENCE_CHANNELS, EVIDENCE_LOSS, EVIDENCE_SIGNS, EVIDENCE_WHEN, SIGNAL_CODES,
+  type AiProposal, type Alert, type CallSignal, type EvidenceSummary, type IncomingCall, type IndicatorType,
+  type LookupResult, type ReportEvidence, type ReportInput, type ReportResult, type ScenarioId, type Trending,
+  type TrendingStats,
 } from './types.ts';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 export const SPREADING_PER_HOUR = 5;
 export const MAX_DESCRIPTION = 500;
+export const MAX_EXCERPT = 280;
+export const MAX_ATTACHMENTS = 3;
 
 const DEVICE_ID = /^[A-Za-z0-9_-]{8,64}$/;
 /** Same shape the server accepts in X-Device-Id, minus names that are unsafe as object keys. */
@@ -44,6 +48,8 @@ interface Indicator {
   /** deviceId -> scenario it reported; one entry per device */
   reporters: Record<string, ScenarioId>;
   lastReportedAt: number;
+  /** deviceId -> evidence that reporter chose to share (optional; old saved states do not have it) */
+  evidence?: Record<string, ReportEvidence>;
 }
 
 export interface StoreState {
@@ -67,7 +73,39 @@ export async function prepare(hasher: Hasher, type: IndicatorType, value: string
   return { type, hash: await hasher(type, normalized), masked: maskIndicator(type, normalized) };
 }
 
-export async function prepareReport(hasher: Hasher, input: ReportInput): Promise<Prepared & { scenarioId: ScenarioId }> {
+/** Validates evidence and keeps only the contract fields. The excerpt is redacted again here, whatever the client did. */
+export function sanitizeEvidence(raw: unknown): ReportEvidence | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!isRecord(raw)) throw new BusError('INVALID_INPUT', 'evidence');
+  const bad = (): never => { throw new BusError('INVALID_INPUT', 'evidence'); };
+  const pick = <T extends string>(value: unknown, allowed: readonly T[]): T | undefined => {
+    if (value === undefined) return undefined;
+    return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : bad();
+  };
+  const out: ReportEvidence = {};
+  const channel = pick(raw.channel, EVIDENCE_CHANNELS); if (channel) out.channel = channel;
+  const when = pick(raw.when, EVIDENCE_WHEN); if (when) out.when = when;
+  const loss = pick(raw.loss, EVIDENCE_LOSS); if (loss) out.loss = loss;
+  if (raw.signs !== undefined) {
+    if (!Array.isArray(raw.signs) || raw.signs.length > EVIDENCE_SIGNS.length) bad();
+    const signs = [...new Set((raw.signs as unknown[]).map((s) => pick(s, EVIDENCE_SIGNS) ?? bad()))];
+    if (signs.length) out.signs = signs;
+  }
+  if (raw.excerpt !== undefined) {
+    if (typeof raw.excerpt !== 'string' || raw.excerpt.length > MAX_EXCERPT * 4) bad();
+    const excerpt = redact(raw.excerpt as string).replace(/\s+/g, ' ').trim().slice(0, MAX_EXCERPT);
+    if (excerpt) out.excerpt = excerpt;
+  }
+  if (raw.attachments !== undefined) {
+    if (!Number.isInteger(raw.attachments) || (raw.attachments as number) < 0 || (raw.attachments as number) > MAX_ATTACHMENTS) bad();
+    if (raw.attachments) out.attachments = raw.attachments as number;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+export type PreparedReport = Prepared & { scenarioId: ScenarioId; evidence?: ReportEvidence };
+
+export async function prepareReport(hasher: Hasher, input: ReportInput): Promise<PreparedReport> {
   if (!input || typeof input !== 'object') throw new BusError('INVALID_INPUT');
   const { type, value, scenarioId, description } = input;
   if (!SCENARIO_IDS.includes(scenarioId)) throw new BusError('INVALID_INPUT', 'scenarioId');
@@ -75,7 +113,8 @@ export async function prepareReport(hasher: Hasher, input: ReportInput): Promise
   if (description !== undefined && (typeof description !== 'string' || description.length > MAX_DESCRIPTION)) {
     throw new BusError('INVALID_INPUT', 'description');
   }
-  return { ...(await prepare(hasher, type, value)), scenarioId };
+  const evidence = sanitizeEvidence(input.evidence);
+  return { ...(await prepare(hasher, type, value)), scenarioId, ...(evidence ? { evidence } : {}) };
 }
 
 export function assertSlot(slot: unknown): asserts slot is string {
@@ -101,11 +140,40 @@ function dominantScenario(indicator: Indicator): ScenarioId {
   return ranked[0]?.[0] ?? 'OTHER';
 }
 
+/** Tolerates junk: saved state comes from localStorage. Only valid enum values are counted. */
+function summarizeEvidence(indicator: Indicator): EvidenceSummary | undefined {
+  const list = Object.values(indicator.evidence ?? {}).filter(isRecord);
+  if (!list.length) return undefined;
+  const channels = new Map<string, number>();
+  const signs = new Map<string, number>();
+  let lossReports = 0;
+  let attachments = 0;
+  const excerpts: string[] = [];
+  for (const e of list) {
+    if (typeof e.channel === 'string' && (EVIDENCE_CHANNELS as readonly string[]).includes(e.channel)) channels.set(e.channel, (channels.get(e.channel) ?? 0) + 1);
+    if (Array.isArray(e.signs)) for (const s of e.signs) if (typeof s === 'string' && (EVIDENCE_SIGNS as readonly string[]).includes(s)) signs.set(s, (signs.get(s) ?? 0) + 1);
+    if (typeof e.loss === 'string' && e.loss !== 'NONE' && (EVIDENCE_LOSS as readonly string[]).includes(e.loss)) lossReports += 1;
+    if (Number.isInteger(e.attachments) && (e.attachments as number) > 0) attachments += Math.min(e.attachments as number, MAX_ATTACHMENTS);
+    if (typeof e.excerpt === 'string' && e.excerpt) excerpts.push(e.excerpt.slice(0, MAX_EXCERPT));
+  }
+  const ranked = <K extends string>(m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1]).map(([k, count]) => ({ k: k as K, count }));
+  return {
+    reportsWithEvidence: list.length,
+    channels: ranked<EvidenceSummary['channels'][number]['channel']>(channels).map(({ k, count }) => ({ channel: k, count })),
+    signs: ranked<EvidenceSummary['signs'][number]['sign']>(signs).map(({ k, count }) => ({ sign: k, count })),
+    lossReports,
+    attachments,
+    excerpts: excerpts.slice(-3).reverse(),
+  };
+}
+
 export function lookup(state: StoreState, p: Prepared): LookupResult {
   const found = state.indicators[p.hash];
   const count = found ? Object.keys(found.reporters).length : 0;
   const scenarioId = found ? dominantScenario(found) : null;
+  const evidence = found ? summarizeEvidence(found) : undefined;
   return {
+    ...(evidence ? { evidence } : {}),
     type: p.type,
     masked: p.masked,
     level: score(count, DEFAULT_THRESHOLDS),
@@ -123,7 +191,7 @@ export interface ReportOutcome {
 }
 
 /** Mutates state. */
-export function report(state: StoreState, p: Prepared & { scenarioId: ScenarioId }, deviceId: string, now = Date.now()): ReportOutcome {
+export function report(state: StoreState, p: PreparedReport, deviceId: string, now = Date.now()): ReportOutcome {
   if (!isValidDeviceId(deviceId)) throw new BusError('INVALID_INPUT', 'deviceId');
   const indicator = (state.indicators[p.hash] ??= { type: p.type, masked: p.masked, reporters: Object.create(null) as Record<string, ScenarioId>, lastReportedAt: now });  const before = Object.keys(indicator.reporters).length;
   const base = { masked: p.masked, hashPrefix: p.hash.slice(0, 8) };
@@ -132,6 +200,7 @@ export function report(state: StoreState, p: Prepared & { scenarioId: ScenarioId
   }
   indicator.reporters[deviceId] = p.scenarioId;
   indicator.lastReportedAt = now;
+  if (p.evidence) (indicator.evidence ??= Object.create(null) as Record<string, ReportEvidence>)[deviceId] = p.evidence;
   const outcome: ReportOutcome = { result: { ...base, status: 'accepted', level: score(before + 1) } };
   if (crossesAlert(before, before + 1)) {
     const scenarioId = dominantScenario(indicator);
@@ -141,15 +210,39 @@ export function report(state: StoreState, p: Prepared & { scenarioId: ScenarioId
     };
     state.alerts.unshift(outcome.alert);
   }
-  if (p.scenarioId !== 'OTHER') {
-    state.reports.push({ scenarioId: p.scenarioId, at: now });
-    outcome.trending = trending(state, now);
-  }
+  if (p.scenarioId !== 'OTHER') state.reports.push({ scenarioId: p.scenarioId, at: now });
+  // Every accepted report changes the statistics, so every accepted report refreshes them.
+  outcome.trending = trending(state, now);
   return outcome;
 }
 
 export function recentAlerts(state: StoreState, now = Date.now()): Alert[] {
   return state.alerts.filter((a) => now - a.createdAt < DAY);
+}
+
+const STATS_LIMIT = 20;
+
+/** Statistics over everything reported so far: masked values and ranges only, never hashes or device ids. */
+export function indicatorStats(state: StoreState): TrendingStats {
+  const rows = Object.values(state.indicators)
+    .map((i) => ({ i, count: Object.keys(i.reporters).length }))
+    .filter((r) => r.count > 0)
+    .sort((a, b) => b.count - a.count || b.i.lastReportedAt - a.i.lastReportedAt);
+  const byType: Record<IndicatorType, number> = { phone: 0, bank: 0, url: 0 };
+  let reports = 0, highRisk = 0, withEvidence = 0;
+  for (const { i, count } of rows) {
+    if (i.type in byType) byType[i.type] += 1;
+    reports += count;
+    if (score(count) === 'HIGH_RISK') highRisk += 1;
+    if (summarizeEvidence(i)) withEvidence += 1;
+  }
+  return {
+    totals: { indicators: rows.length, reports, highRisk, withEvidence, byType },
+    indicators: rows.slice(0, STATS_LIMIT).map(({ i, count }) => ({
+      type: i.type, masked: i.masked, level: score(count), reportCount: countRange(count),
+      scenarioId: dominantScenario(i), lastReportedAt: i.lastReportedAt, withEvidence: !!summarizeEvidence(i),
+    })),
+  };
 }
 
 export function trending(state: StoreState, now = Date.now()): Trending {
@@ -163,7 +256,7 @@ export function trending(state: StoreState, now = Date.now()): Trending {
       spreading: lastHour >= SPREADING_PER_HOUR,
     };
   }).sort((a, b) => b.count24h - a.count24h);
-  return { scenarios, proposals: state.proposal ? [{ ...state.proposal }] : [] };
+  return { scenarios, proposals: state.proposal ? [{ ...state.proposal }] : [], stats: indicatorStats(state) };
 }
 
 export function propose(state: StoreState): void {
@@ -176,7 +269,19 @@ export function approve(state: StoreState, id: unknown): void {
 }
 
 /** Prepared (hashed + masked) forms of the demo callers; the raw numbers never need to reach the browser bundle. */
-export type DemoFixtures = Record<'X' | 'W', Prepared>;
+export interface SeededIndicator {
+  prepared: Prepared;
+  scenarioId: Exclude<ScenarioId, 'OTHER'>;
+  reporters: number;
+  hoursAgo: number;
+  evidence: ReportEvidence[];
+}
+export interface DemoFixtures {
+  X: Prepared;
+  W: Prepared;
+  /** Extra fake indicators for the statistics tab */
+  seeded: SeededIndicator[];
+}
 
 export async function seedState(fixtures: DemoFixtures, generation = 0, now = Date.now()): Promise<StoreState> {
   const state: StoreState = { indicators: {}, alerts: [], reports: [], proposal: null, generation };
@@ -184,6 +289,21 @@ export async function seedState(fixtures: DemoFixtures, generation = 0, now = Da
   SEED_X_REPORTERS.forEach((deviceId, i) =>
     report(state, { ...x, scenarioId: 'IMPERSONATE_POLICE' }, deviceId, now - (3 - i) * HOUR),
   );
+  // Written directly (not through report()) so seeding creates no alerts and leaves the scenario trend untouched.
+  for (const s of fixtures.seeded) {
+    const reporters = Object.create(null) as Record<string, ScenarioId>;
+    const evidence = Object.create(null) as Record<string, ReportEvidence>;
+    for (let n = 0; n < s.reporters; n++) {
+      const id = `seed-${s.prepared.hash.slice(0, 8)}-${n}`;
+      reporters[id] = s.scenarioId;
+      const e = s.evidence[n];
+      if (e) evidence[id] = e;
+    }
+    state.indicators[s.prepared.hash] = {
+      type: s.prepared.type, masked: s.prepared.masked, reporters, lastReportedAt: now - s.hoursAgo * HOUR,
+      ...(Object.keys(evidence).length ? { evidence } : {}),
+    };
+  }
   return state;
 }
 

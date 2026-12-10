@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { useBackHandler } from '../phone/back.ts';
+import { linkSigns, phoneSigns, hostOf, type Sign } from '../lookup/signals.ts';
+import { parseQrPayload, type QrContent } from '../lookup/qrParse.ts';
+import { CHANNEL_LABEL, SIGN_LABEL } from '../util/evidence.ts';
+import { QrScan } from './QrScan.tsx';
 import { BusError, normalizeIndicator, type IndicatorType, type LookupResult, type SignalBus } from '@scam-mesh/core';
 import { RANGE_LABEL, TYPE_LABEL, clockTime, scenarioName } from '../util/format.ts';
 import { AdviceList, RiskBadge } from './RiskBadge.tsx';
@@ -36,56 +41,117 @@ export function TypePicker(props: { value: IndicatorType; onChange(t: IndicatorT
   );
 }
 
+type Mode = IndicatorType | 'qr';
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'phone', label: 'SĐT' },
+  { id: 'bank', label: 'STK' },
+  { id: 'url', label: 'Link' },
+  { id: 'qr', label: 'QR' },
+];
+
+interface Shown { r: LookupResult; value: string; qr: QrContent | null; signs: Sign[] }
+
 export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: IndicatorType; value: string; scenarioId: LookupResult['scenarioId'] }): void }) {
-  const [type, setType] = useState<IndicatorType>('phone');
+  const [mode, setMode] = useState<Mode>('phone');
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ r: LookupResult; value: string } | null>(null);
+  const [result, setResult] = useState<Shown | null>(null);
+  const [qrText, setQrText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
-  const submit = async () => {
+  const type: IndicatorType = mode === 'qr' ? 'url' : mode;
+
+  // Back steps from a result / scanned code to the input before leaving the app.
+  useBackHandler(() => {
+    if (result || qrText) {
+      setResult(null);
+      setQrText(null);
+      return true;
+    }
+    return false;
+  });
+
+  const run = async (t: IndicatorType, v: string, qr: QrContent | null) => {
     setFailed(false);
-    const bad = validateValue(type, value);
+    const bad = validateValue(t, v);
     setError(bad);
     if (bad) return;
     setBusy(true);
     try {
-      setResult({ r: await props.bus.lookup(type, value), value });
+      const r = await props.bus.lookup(t, v);
+      const signs = t === 'url' ? linkSigns(v) : t === 'phone' ? phoneSigns(v) : [];
+      setResult({ r, value: v, qr, signs });
     } catch (e) {
-      if (e instanceof BusError || (e && typeof e === 'object' && 'code' in e)) {
-        const code = (e as { code: string }).code;
-        if (code === 'INVALID_VALUE') setError(FIELD_ERROR);
-        else setFailed(true);
-      } else setFailed(true);
+      const code = e && typeof e === 'object' && 'code' in e ? (e as { code: string }).code : '';
+      if (code === 'INVALID_VALUE') setError(FIELD_ERROR);
+      else setFailed(true);
     } finally {
       setBusy(false);
     }
   };
 
+  const submit = () => {
+    setResult(null);
+    void run(type, value, null);
+  };
+
+  const onQrText = (text: string) => {
+    setQrText(text);
+    setResult(null);
+    setError(null);
+    const q = parseQrPayload(text);
+    if (q.kind === 'url') void run('url', q.url, q);
+    else if (q.kind === 'vietqr') void run('bank', q.account, q);
+    else if (q.kind === 'phone') void run('phone', q.phone, q);
+  };
+
+  const qr = qrText ? parseQrPayload(qrText) : null;
   const r = result?.r;
+  const ev = r?.evidence;
   return (
     <div className="space-y-3 p-4">
       <h1 className="text-2xl font-bold">Tra cứu</h1>
-      <p className="text-[15px] text-slate-600">Kiểm tra số điện thoại, số tài khoản hoặc link trước khi nghe máy, bấm link hay chuyển tiền.</p>
-      <TypePicker value={type} onChange={(t) => { setType(t); setError(null); }} />
-      <div>
-        <input
-          value={value}
-          onChange={(e) => { setValue(e.target.value); setError(null); }}
-          onKeyDown={(e) => e.key === 'Enter' && void submit()}
-          inputMode={type === 'url' ? 'url' : 'numeric'}
-          placeholder={PLACEHOLDER[type]}
-          aria-label="Giá trị cần kiểm tra"
-          aria-invalid={error !== null}
-          className={`w-full rounded-xl border px-3 py-3 text-lg ${error ? 'border-risk-high' : 'border-slate-300'}`}
-        />
-        {error && <p role="alert" className="mt-1 text-sm text-risk-high">{error}</p>}
+      <div role="radiogroup" aria-label="Loại" className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
+        {MODES.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => { setMode(m.id); setError(null); setResult(null); setQrText(null); }} className={`rounded-lg py-2 text-base font-semibold ${mode === m.id ? 'bg-white shadow text-brand' : 'text-slate-600'}`}>
+            {m.label}
+          </button>
+        ))}
       </div>
-      <button type="button" disabled={busy || value.trim() === ''} onClick={() => void submit()} className="w-full rounded-xl bg-brand py-3 text-lg font-bold text-white disabled:opacity-50">
-        {busy ? 'Đang kiểm tra…' : 'Kiểm tra'}
-      </button>
+
+      {mode === 'qr' ? (
+        <>
+          {!qrText && <QrScan onText={onQrText} />}
+          {qr && <QrCard q={qr} />}
+        </>
+      ) : (
+        <>
+          <p className="text-[15px] text-slate-600">Kiểm tra số điện thoại, số tài khoản hoặc link trước khi nghe máy, bấm link hay chuyển tiền.</p>
+          <div>
+            <input
+              value={value}
+              onChange={(e) => { setValue(e.target.value); setError(null); }}
+              onKeyDown={(e) => e.key === 'Enter' && submit()}
+              inputMode={type === 'url' ? 'url' : 'numeric'}
+              placeholder={PLACEHOLDER[type]}
+              aria-label="Giá trị cần kiểm tra"
+              aria-invalid={error !== null}
+              className={`w-full rounded-xl border px-3 py-3 text-lg ${error ? 'border-risk-high' : 'border-slate-300'}`}
+            />
+            {error && <p role="alert" className="mt-1 text-sm text-risk-high">{error}</p>}
+          </div>
+          <button type="button" disabled={busy || value.trim() === ''} onClick={submit} className="w-full rounded-xl bg-brand py-3 text-lg font-bold text-white disabled:opacity-50">
+            {busy ? 'Đang kiểm tra…' : 'Kiểm tra'}
+          </button>
+        </>
+      )}
+      {mode === 'qr' && error && <p role="alert" className="text-sm text-risk-high">{error}</p>}
+      {mode === 'qr' && busy && <p className="text-sm text-slate-600">Đang kiểm tra…</p>}
       {failed && <p role="alert" className="text-sm text-risk-high">Không kết nối được. Vui lòng thử lại.</p>}
+      {mode === 'qr' && qrText && (
+        <button type="button" onClick={() => { setQrText(null); setResult(null); setError(null); }} className="w-full rounded-xl border-2 border-slate-300 py-2.5 font-bold">Quét mã khác</button>
+      )}
 
       {r && result && (
         <section aria-label="Kết quả tra cứu" className={`space-y-3 rounded-2xl border p-4 ${r.level === 'HIGH_RISK' ? 'border-risk-high bg-risk-high-bg' : r.level === 'SUSPICIOUS' ? 'border-amber-300 bg-risk-warn-bg' : 'border-slate-200 bg-risk-none-bg'}`}>
@@ -104,6 +170,24 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
               </dl>
             </>
           )}
+          {ev && (
+            <div aria-label="Bằng chứng từ báo cáo" className="rounded-xl bg-white/70 p-3 text-sm">
+              <h2 className="mb-1 font-bold uppercase tracking-wide text-slate-600">Bằng chứng người báo cáo chia sẻ</h2>
+              <p>{ev.reportsWithEvidence} báo cáo có kèm bằng chứng{ev.lossReports > 0 ? `, ${ev.lossReports} người cho biết đã mất tiền` : ''}{ev.attachments > 0 ? `, ${ev.attachments} ảnh chụp (demo không lưu ảnh)` : ''}.</p>
+              {ev.channels.length > 0 && <p className="mt-1">Kênh tiếp cận: {ev.channels.map((c) => `${CHANNEL_LABEL[c.channel]} (${c.count})`).join(', ')}</p>}
+              {ev.signs.length > 0 && (
+                <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Dấu hiệu được nêu">
+                  {ev.signs.map((s) => <li key={s.sign} className="rounded-full bg-slate-200 px-2.5 py-0.5">{SIGN_LABEL[s.sign]} · {s.count}</li>)}
+                </ul>
+              )}
+              {ev.excerpts.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {ev.excerpts.map((x, i) => <li key={i} className="rounded-lg border border-slate-200 bg-white p-2 italic">“{x}”</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+          <TechSigns r={r} signs={result.signs} qr={result.qr} value={result.value} />
           <div>
             <h2 className="mb-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">Nên làm</h2>
             <AdviceList advice={r.advice} />
@@ -113,6 +197,63 @@ export function Lookup(props: { bus: SignalBus; onReport(prefill: { type: Indica
           </button>
         </section>
       )}
+    </div>
+  );
+}
+
+function QrCard({ q }: { q: QrContent }) {
+  return (
+    <section aria-label="Nội dung mã QR" className="space-y-1 rounded-2xl border border-slate-300 bg-slate-50 p-3 text-[15px]">
+      <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600">Mã QR chứa</h2>
+      {q.kind === 'url' && (
+        <>
+          <p>Một <b>đường dẫn</b>. Đích đến: <span className="break-all font-mono">{hostOf(q.url) ?? q.url}</span></p>
+          <p className="text-sm text-slate-600">Ứng dụng không tự mở link này.</p>
+        </>
+      )}
+      {q.kind === 'vietqr' && (
+        <>
+          <p>Một mã <b>chuyển khoản VietQR</b>.</p>
+          <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-sm">
+            <dt className="text-slate-500">Ngân hàng</dt><dd className="font-semibold">{q.bank ?? `Mã ${q.bin}`}</dd>
+            <dt className="text-slate-500">Số tài khoản</dt><dd className="font-mono font-semibold">{q.account}</dd>
+            {q.holder && (<><dt className="text-slate-500">Tên ghi trong mã</dt><dd className="font-semibold">{q.holder}</dd></>)}
+            {q.amount && (<><dt className="text-slate-500">Số tiền</dt><dd className="font-semibold">{Number(q.amount).toLocaleString('vi-VN')} đ</dd></>)}
+            {q.purpose && (<><dt className="text-slate-500">Nội dung</dt><dd className="font-semibold">{q.purpose}</dd></>)}
+          </dl>
+          {!q.crcOk && <p role="alert" className="rounded-lg bg-risk-warn-bg p-2 text-sm">Mã kiểm tra (CRC) của QR không khớp: mã có thể đã bị sửa hoặc dán đè. Đừng chuyển tiền.</p>}
+          <p className="text-sm text-slate-600">Tên ghi trong mã do người tạo mã tự đặt, có thể sai. Hãy đối chiếu tên chủ tài khoản hiện trên app ngân hàng trước khi xác nhận.</p>
+        </>
+      )}
+      {q.kind === 'phone' && <p>Một <b>số điện thoại</b>: <span className="font-mono">{q.phone}</span></p>}
+      {q.kind === 'text' && <p>Chỉ là văn bản, không phải đường dẫn, số điện thoại hay tài khoản nên không có gì để tra cứu. <span className="break-all text-sm text-slate-600">({q.text.length > 80 ? q.text.slice(0, 80) + '…' : q.text})</span></p>}
+    </section>
+  );
+}
+
+function TechSigns({ r, signs, qr, value }: { r: LookupResult; signs: Sign[]; qr: QrContent | null; value: string }) {
+  void value;
+  if (r.type === 'bank') {
+    return (
+      <div className="rounded-xl bg-white/70 p-3 text-sm">
+        <h2 className="mb-1 font-bold uppercase tracking-wide text-slate-600">Lưu ý với số tài khoản</h2>
+        <ul className="list-inside list-disc space-y-0.5">
+          <li>Tra cứu theo số tài khoản, <b>chưa phân biệt ngân hàng</b>{qr?.kind === 'vietqr' && qr.bank ? ` (mã này thuộc ${qr.bank})` : ''}.</li>
+          <li>Trước khi chuyển, đối chiếu tên chủ tài khoản trên app ngân hàng với người bạn định trả.</li>
+          <li>Chưa có báo cáo không có nghĩa là an toàn.</li>
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-xl bg-white/70 p-3 text-sm">
+      <h2 className="mb-1 font-bold uppercase tracking-wide text-slate-600">Dấu hiệu kỹ thuật (máy tự kiểm tra)</h2>
+      {signs.length === 0 ? (
+        <p>Chưa thấy dấu hiệu kỹ thuật bất thường. Điều này <b>không</b> có nghĩa là an toàn.</p>
+      ) : (
+        <ul className="list-inside list-disc space-y-0.5">{signs.map((s) => <li key={s.id}>{s.text}</li>)}</ul>
+      )}
+      <p className="mt-1 text-slate-500">Chỉ là gợi ý từ cách viết {r.type === 'url' ? 'đường dẫn' : 'số'}, không thay thế báo cáo của cộng đồng.</p>
     </div>
   );
 }

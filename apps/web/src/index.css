@@ -1,3 +1,4 @@
+@import '@fontsource-variable/plus-jakarta-sans';
 @import 'tailwindcss';
 
 @theme {
@@ -7,8 +8,13 @@
   --color-risk-warn-bg: #fffaeb;
   --color-risk-none: #475467;
   --color-risk-none-bg: #f2f4f7;
-  --color-brand: #1d4ed8;
-  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Palette from ui-ux-pro-max "Insurance Platform": security blue + protected green on a light sky ground. */
+  --color-brand: #0369a1;
+  --color-ink: #0c4a6e;
+  --color-surface: #f0f9ff;
+  --color-line: #bae6fd;
+  --color-safe: #15803d;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 html,
@@ -19,6 +25,15 @@ body,
   overflow: hidden;
   background: #0b0f17;
   font-family: var(--font-sans);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+label:focus-within {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 @keyframes sm-slide-down {
