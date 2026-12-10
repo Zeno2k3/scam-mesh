@@ -1,4 +1,5 @@
-import { parsePhoneNumberFromString } from 'libphonenumber-js';
+// /max carries the per-prefix number patterns (03x/05x/07x/08x/09x mobile, area codes), so isValid() checks the prefix, not just the length.
+import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
 import { BusError, type IndicatorType } from './types.ts';
 
 const MAX_VALUE_LENGTH = 2048;
@@ -7,6 +8,12 @@ function invalid(): never {
   throw new BusError('INVALID_VALUE', 'value');
 }
 
+/**
+ * Vietnam mobile prefixes after the leading 0 (10 digits in total): 03[2-9] Viettel and others, 05[25689] Vietnamobile/Wintel/Gmobile,
+ * 07[06-9] MobiFone, 08[1-9] VinaPhone/MobiFone/iTel, 09x. Kept explicit because libphonenumber's data lacks some assigned prefixes (052, 055, 089).
+ */
+const VN_MOBILE = /^(?:3[2-9]|5[25689]|7[06-9]|8[1-9]|9\d)\d{7}$/;
+
 export function normalizePhone(value: string): string {
   const trimmed = value.trim();
   if (trimmed.length > 30 || !/^\+?[\d\s().-]+$/.test(trimmed)) invalid();
@@ -14,12 +21,16 @@ export function normalizePhone(value: string): string {
   if (/^84\d{9}$/.test(compact)) compact = '+' + compact;
   const parsed = parsePhoneNumberFromString(compact, 'VN');
   if (!parsed?.isPossible()) invalid();
+  if (parsed.countryCallingCode === '84' && /^[35789]/.test(parsed.nationalNumber)) {
+    if (!VN_MOBILE.test(parsed.nationalNumber)) invalid();
+  } else if (!parsed.isValid()) invalid(); // landlines (02x), 1800/1900 and foreign numbers
   return parsed.number;
 }
 
 export function normalizeBank(value: string): string {
   const compact = value.replace(/[\s.-]/g, '');
-  if (!/^\d{6,19}$/.test(compact)) invalid();
+  // No single national rule exists: banks use 8-16 digits in practice, NAPAS/VietQR allows up to 19. This is a plausibility check only.
+  if (!/^\d{8,19}$/.test(compact)) invalid();
   return compact;
 }
 

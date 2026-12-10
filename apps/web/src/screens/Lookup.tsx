@@ -10,12 +10,18 @@ import { AdviceList, RiskBadge } from './RiskBadge.tsx';
 
 export const FIELD_ERROR = 'Giá trị không đúng định dạng. Kiểm tra lại số hoặc đường dẫn.';
 
+const TYPE_ERROR: Record<IndicatorType, string> = {
+  phone: 'Số điện thoại không hợp lệ. Số di động Việt Nam gồm 10 số, bắt đầu 03, 05, 07, 08 hoặc 09 (hoặc +84 và 9 số). Số bàn có mã vùng 02x. Số nước ngoài cần có +mã quốc gia.',
+  bank: 'Số tài khoản không hợp lệ. Số tài khoản ngân hàng gồm 8–19 chữ số, không có chữ cái hay ký tự khác.',
+  url: FIELD_ERROR,
+};
+
 export function validateValue(type: IndicatorType, value: string): string | null {
   try {
     normalizeIndicator(type, value);
     return null;
   } catch (e) {
-    if (e instanceof BusError) return FIELD_ERROR;
+    if (e instanceof BusError) return TYPE_ERROR[type];
     throw e;
   }
 }
