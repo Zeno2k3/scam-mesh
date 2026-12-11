@@ -81,18 +81,32 @@ function Count({ value, direction }: { value: number; direction: 'up' | 'flat' }
   );
 }
 
-/** SM-055 proposal card: always labelled as simulated, never shown as a moderated scenario until approved. */
-function ProposalCard({ p }: { p: AiProposal }) {
+/**
+ * SM-055 proposal card (design §8.3): always labelled as simulated; dashed until a human approves it, solid after.
+ * Never raises an alert, badge or heads-up. Stays at the top of the tab in both states.
+ */
+export function ProposalCard({ p }: { p: AiProposal }) {
+  const approved = p.status === 'APPROVED';
   return (
-    <article className="space-y-2 rounded-2xl border-2 border-dashed border-indigo-400 bg-indigo-50 p-3">
+    <article
+      aria-label={`Kịch bản mới do AI đề xuất, mô phỏng: ${p.name}`}
+      className={`space-y-2 rounded-2xl border-2 p-3 ${approved ? 'border-solid border-emerald-600 bg-emerald-50' : 'border-dashed border-indigo-400 bg-indigo-50'}`}
+    >
       <div className="flex flex-wrap gap-1.5 text-[13px] font-bold">
-        <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-white">{p.status === 'APPROVED' ? 'AI đề xuất · đã kiểm duyệt' : 'AI đề xuất · chờ kiểm duyệt'}</span>
+        <span className={`rounded-full px-2 py-0.5 text-white ${approved ? 'bg-emerald-700' : 'bg-indigo-600'}`}>
+          {approved ? '✓ Kịch bản mới · AI đề xuất · đã kiểm duyệt' : 'Kịch bản mới · AI đề xuất · chờ kiểm duyệt'}
+        </span>
         <span className="rounded-full bg-slate-800 px-2 py-0.5 text-white">MÔ PHỎNG — kết quả dựng sẵn theo kịch bản</span>
       </div>
       <h2 className="text-lg font-bold">{p.name}</h2>
-      <p className="text-sm text-slate-600">Dựa trên {p.evidenceCount} báo cáo ẩn danh.</p>
-      <ul className="list-inside list-disc text-sm">{p.signs.map((x) => <li key={x}>{x}</li>)}</ul>
-      <ul className="list-inside list-disc text-sm">{p.advice.map((x) => <li key={x}>{x}</li>)}</ul>
+      <p className="text-sm text-slate-600">Dựa trên {p.evidenceCount} báo cáo ẩn danh (dữ liệu giả).</p>
+      <h3 className="mt-1 text-sm font-bold text-slate-600">Dấu hiệu nhận biết</h3>
+      <ul className="list-inside list-disc text-[15px]">{p.signs.map((x) => <li key={x}>{x}</li>)}</ul>
+      <h3 className="mt-1 text-sm font-bold text-slate-600">Nên làm</h3>
+      <ul className="list-inside list-disc text-[15px]">{p.advice.map((x) => <li key={x}>{x}</li>)}</ul>
+      <p className={`text-sm font-semibold ${approved ? 'text-emerald-800' : 'text-indigo-800'}`}>
+        {approved ? 'Đã qua người kiểm duyệt. Không số nào bị gắn cờ chỉ vì AI.' : 'Chưa dùng để cảnh báo — đang chờ người kiểm duyệt.'}
+      </p>
     </article>
   );
 }

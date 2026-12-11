@@ -17,11 +17,34 @@ Script in các URL (cổng mặc định 3001):
 |---|---|---|
 | Phone A | `http://127.0.0.1:3001/?device=A` | `...&mode=remote` |
 | Phone B | `http://127.0.0.1:3001/?device=B` | `...&mode=remote` |
-| Control | `http://127.0.0.1:3001/?role=control` | `...&mode=remote` |
+| Control | `http://127.0.0.1:3001/?view=control` | `...&mode=remote` |
 
-Lưu ý: tham số `?role=control` là giả định của devops; UI chưa có routing tại thời điểm viết (App.tsx còn là placeholder). Frontend cần khớp, hoặc sửa `scripts/demo.mjs`.
+Lưu ý: trang điều khiển chỉ mở bằng `?view=control` (`apps/web/src/App.tsx`). Tham số cũ `?role=control` (bản trước của runbook/script) **không** mở trang điều khiển mà mở thành điện thoại A, làm lệch "Điện thoại đang mở" (BUG-E4-02, đã sửa 11/12). Nếu cửa sổ Control hiện màn hình điện thoại: kiểm lại URL.
 
 Mở các cửa sổ cùng một trình duyệt, cùng profile, không dùng cửa sổ ẩn danh (chế độ local dùng BroadcastChannel/localStorage).
+
+## Thao tác cảnh 7–8 (E4) trên trang Control
+
+Chuẩn bị: Máy A, Máy B, Control mở cùng chế độ (`mode`), ô "Máy nhận cuộc gọi (slot)" để `B`. Bấm **Reset** trước mỗi lượt chạy.
+
+**Cảnh 7 — cuộc gọi từ số mới SỐ-W (máy B)**
+
+1. Control: **Gọi tới máy B từ SỐ-W**.
+2. Máy B: bấm **Nghe** (SỐ-W là số chưa ai báo cáo nên không có lớp đỏ lúc đổ chuông; nút "Vẫn nghe" chỉ xuất hiện với số đã bị báo cáo như SỐ-X). Các nút tín hiệu chỉ có tác dụng khi máy B đã ở trạng thái đang nghe.
+3. Control: **Kịch bản lừa đảo: tín hiệu tiếp theo** 3 lần, theo lời kể:
+   - tín hiệu 1 (xưng cán bộ) → chưa có banner;
+   - tín hiệu 2 (dặn giữ bí mật) → banner vàng;
+   - tín hiệu 3 (giục chuyển tiền) → lớp đỏ "Có thể bạn đang bị lừa đảo" (≤ 2 s).
+4. (Tùy chọn) Control: **Tín hiệu: giọng tổng hợp** — chỉ bấm **SAU tín hiệu 3** (lớp đỏ đã mở). Bấm trước tín hiệu 3 làm lớp đỏ đến sớm, sai nhịp vàng-ở-2/đỏ-ở-3. (BUG-E4-01 đã sửa 11/12: nhãn "luật v0" vẫn thấy được trong lớp đỏ sau bước này.)
+5. Máy B: **Kết thúc cuộc gọi**.
+
+**Cảnh 8 — agent đề xuất kịch bản mới (mô phỏng)**
+
+1. **Trước khi bấm Chạy**: trên **cả Máy A và Máy B**, mở Scam Mesh → tab **Hướng dẫn** (thẻ đề xuất chỉ hiện ở tab này).
+2. Control: **Chạy agent (mô phỏng)** — bấm **một lần**, không bấm đúp.
+3. Chờ **~12 s** (4 bước × 3 s) tới khi timeline xong bước 4/4 và thẻ "Kịch bản mới · AI đề xuất · chờ kiểm duyệt" hiện trên cả 2 máy (≤ 5 s sau bước 4). Quá 20 s: bấm Reset rồi chạy lại.
+4. Sau câu thoại "AI chỉ đề xuất…": Control bấm **Duyệt** → thẻ trên 2 máy đổi thành "✓ … đã kiểm duyệt".
+5. Control: **Reset** (đưa demo về đầu; nút Chạy chỉ dùng lại được sau Reset).
 
 ## Reset giữa các lần demo
 

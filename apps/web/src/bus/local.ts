@@ -185,7 +185,7 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
       if (cancelAgent) return;
       const { generation } = await load();
       if (cancelAgent) return;
-      cancelAgent = playAgent(
+      const cancel = playAgent(
         options.agentStepMs ?? DEFAULT_AGENT_STEP_MS,
         (step) => send({ type: 'agent.step', step }),
         () => {
@@ -194,11 +194,14 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
             propose(state);
             return trending(state);
           }).then((next) => {
+            // a reset may have cancelled this run and a new one may already hold the handle
+            if (cancelAgent !== cancel) return;
             cancelAgent = null;
             if (next) send({ type: 'trending', trending: next });
           });
         },
       );
+      cancelAgent = cancel;
     },
     async approveProposal(id) {
       const next = await update((state) => {

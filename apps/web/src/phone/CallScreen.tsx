@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GENERAL_ADVICE, SCENARIOS } from '@scam-mesh/core';
 import { baseSignals, createBehaviorModel } from '../behavior/model.ts';
+import { deepfakeFromSignals, formatDeepfake, type DeepfakeResult } from '../behavior/deepfake.ts';
 import type { CallState } from '../hooks/useOs.ts';
 import { formatDuration, scenarioName } from '../util/format.ts';
 import { startRing, stopRing } from '../util/ringtone.ts';
@@ -41,6 +42,10 @@ export function CallScreen(props: {
   const showOverlay = danger && !call.overlayShown;
 
   const high = call.level === 'HIGH_RISK';
+  // SM-056: simulated synthetic-voice indicator; nothing at all without a signal or below the threshold.
+  const deepfake = ringing ? null : deepfakeFromSignals(call.signals);
+  const behaviorBanner = !!behavior && (behavior.level === 'WARN' || danger);
+  const bannerAbove = behaviorBanner || call.level === 'SUSPICIOUS' || (!ringing && high);
   const scenario = call.scenarioId && call.scenarioId !== 'OTHER' ? SCENARIOS[call.scenarioId].name : scenarioName(call.scenarioId);
 
   return (
@@ -69,6 +74,8 @@ export function CallScreen(props: {
         </div>
       )}
 
+      {deepfake && !showOverlay && <DeepfakeIndicator result={deepfake} variant="call" className={bannerAbove ? 'mt-3' : 'mt-5'} />}
+
       <div className="mt-auto flex w-full items-end justify-around">
         {ringing ? (
           <>
@@ -81,18 +88,26 @@ export function CallScreen(props: {
       </div>
 
       {showOverlay && behavior && (
-        <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-8 pt-24 text-white" role="alertdialog" aria-label="Cảnh báo đang trong cuộc gọi">
+        <div className="absolute inset-0 z-10 flex flex-col bg-red-700 px-6 pb-6 pt-14 text-white" role="alertdialog" aria-label="Cảnh báo đang trong cuộc gọi">
           <div className="mb-3 flex items-center gap-2 whitespace-nowrap text-sm text-red-100">
             <span className="flex h-5 w-5 items-center justify-center rounded bg-white text-[13px]">🛡️</span>
             Scam Mesh
             <span className="ml-auto text-[13px]">Mô phỏng thông báo HĐH</span>
           </div>
-          <div className="text-4xl">⚠️</div>
-          <h2 className="mt-3 text-[28px] font-bold leading-tight">Có thể bạn đang bị lừa đảo</h2>
-          <ul className="mt-3 list-inside list-disc text-lg">{behavior.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
-          <ol className="mt-4 space-y-1 text-base text-red-50">{GENERAL_ADVICE.map((a, i) => <li key={a}>{i + 1}. {a}</li>)}</ol>
-          <div className="mt-2 text-[13px] text-red-200">Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng</div>
-          <div className="mt-auto space-y-3">
+          {/* Sized to fit the 960 x 1000 projector window without scrolling, even with the voice indicator (BUG-E4-01).
+              The scroll is only a fallback for smaller windows; the two buttons stay pinned to the bottom (design §8.1).
+              The "luật v0 · mô phỏng" label sits right under the reasons and the indicator, before the advice (spec SM-056 AC1). */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <h2 className="flex items-start gap-2 text-[26px] font-bold leading-tight">
+              <span aria-hidden="true" className="text-[30px] leading-none">⚠️</span>
+              Có thể bạn đang bị lừa đảo
+            </h2>
+            <ul className="mt-3 list-inside list-disc space-y-0.5 text-lg leading-snug">{behavior.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+            {deepfake && <DeepfakeIndicator result={deepfake} variant="overlay" className="mt-2.5 self-start" />}
+            <div className="mt-2 text-[13px] text-red-100">Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng</div>
+            <ol className="mt-3 space-y-1 text-base leading-snug text-red-50">{GENERAL_ADVICE.map((a, i) => <li key={a}>{i + 1}. {a}</li>)}</ol>
+          </div>
+          <div className="mt-auto shrink-0 space-y-3 pt-3">
             <button type="button" onClick={() => props.onEnd(true)} className="w-full rounded-2xl bg-white py-4 text-xl font-bold text-red-700">Kết thúc cuộc gọi</button>
             <button type="button" onClick={props.onDismissOverlay} className="w-full rounded-2xl border border-white/60 py-3 text-base">Tôi hiểu, tiếp tục</button>
           </div>
@@ -120,6 +135,27 @@ export function CallScreen(props: {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The "MÔ PHỎNG" chip has no prop to hide it: every result shown here is simulated (SM-056 AC2, design §8.0). */
+function DeepfakeIndicator({ result, variant, className }: { result: DeepfakeResult; variant: 'call' | 'overlay'; className: string }) {
+  const pct = Math.round(result.score * 100);
+  const box = variant === 'call' ? 'bg-amber-300/10 ring-amber-300/80' : 'bg-white/15 ring-white/70';
+  // One row (BUG-E4-03): emoji and chip never wrap away; only the text itself may break onto a second line
+  // in a narrow frame, and the chip then stays on the same row, vertically centred next to it.
+  return (
+    <div
+      role="status"
+      aria-live={variant === 'call' ? 'polite' : undefined}
+      aria-label={`Giọng nói có dấu hiệu tổng hợp, ${pct} phần trăm. Mô phỏng.`}
+      className={`flex max-w-full flex-nowrap items-center gap-2 rounded-2xl px-3 py-1.5 ring-1 ${box} ${className}`}
+      data-testid="deepfake-indicator"
+    >
+      <span aria-hidden="true" className="shrink-0 text-[15px] leading-none">🎙️</span>
+      <span className={`min-w-0 text-[15px] font-semibold leading-tight ${variant === 'call' ? 'text-amber-100' : 'text-white'}`}>{formatDeepfake(result)}</span>
+      <span className={`shrink-0 whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-sm font-bold ${variant === 'call' ? 'text-slate-900' : 'text-red-800'}`}>MÔ PHỎNG</span>
     </div>
   );
 }

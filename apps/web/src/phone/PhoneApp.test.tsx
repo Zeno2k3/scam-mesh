@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEMO_CALLERS, type Device } from '@scam-mesh/core';
 import { createLocalSignalBus } from '../bus/local.ts';
@@ -70,8 +70,8 @@ describe('PhoneApp (E2/E3 flows on the local bus)', () => {
       await act(async () => { callId = (await control.demo.call('B', 'W')).callId; });
       fireEvent.click(await screen.findByRole('button', { name: /Nghe$/ }));
       await screen.findByText('Đang trong cuộc gọi');
-      const send = (code: 'KW_AUTHORITY_THREAT' | 'KW_SECRECY' | 'KW_MONEY_TRANSFER_URGENT' | 'LONG_CALL') =>
-        act(async () => { await control.demo.signal('B', { callId, code }); });
+      const send = (code: 'KW_AUTHORITY_THREAT' | 'KW_SECRECY' | 'KW_MONEY_TRANSFER_URGENT' | 'LONG_CALL' | 'DEEPFAKE_SCORE', value?: number) =>
+        act(async () => { await control.demo.signal('B', { callId, code, ...(value === undefined ? {} : { value }) }); });
       return { send };
     }
 
@@ -97,6 +97,34 @@ describe('PhoneApp (E2/E3 flows on the local bus)', () => {
       await send('LONG_CALL');
       expect(screen.queryByRole('status')).toBeNull();
       expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+
+    it('shows the synthetic-voice indicator with a MÔ PHỎNG chip only after a DEEPFAKE_SCORE signal >= 0.5 (SM-056)', async () => {
+      const { send } = await answerCallFromW();
+      expect(screen.queryByText(/Giọng nói/)).toBeNull();
+      await send('DEEPFAKE_SCORE', 0.3);
+      expect(screen.queryByText(/Giọng nói/)).toBeNull();
+      await send('DEEPFAKE_SCORE', 0.9);
+      const indicator = await screen.findByTestId('deepfake-indicator');
+      expect(indicator.textContent).toMatch(/Giọng nói: có dấu hiệu tổng hợp \(90%\)/);
+      expect(within(indicator).getByText('MÔ PHỎNG')).toBeTruthy();
+      expect(indicator.getAttribute('aria-label')).toBe('Giọng nói có dấu hiệu tổng hợp, 90 phần trăm. Mô phỏng.');
+      expect(screen.queryByRole('alertdialog')).toBeNull(); // the voice signal alone never raises the red layer
+      expect(screen.getByRole('button', { name: /Kết thúc$/ })).toBeTruthy();
+    });
+
+    it('shows the indicator inside the red overlay after signal 3, then on the call screen once dismissed', async () => {
+      const { send } = await answerCallFromW();
+      await send('KW_AUTHORITY_THREAT');
+      await send('KW_SECRECY');
+      await send('KW_MONEY_TRANSFER_URGENT');
+      const overlay = await screen.findByRole('alertdialog', { name: 'Cảnh báo đang trong cuộc gọi' });
+      await send('DEEPFAKE_SCORE', 0.9);
+      await waitFor(() => expect(within(overlay).getByTestId('deepfake-indicator').textContent).toMatch(/\(90%\)MÔ PHỎNG$/));
+      expect(screen.getAllByTestId('deepfake-indicator')).toHaveLength(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Tôi hiểu, tiếp tục' }));
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+      expect(screen.getByTestId('deepfake-indicator').textContent).toMatch(/có dấu hiệu tổng hợp \(90%\)/);
     });
 
     it('ending from the overlay offers to report the number, with the form prefilled for phone', async () => {

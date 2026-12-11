@@ -28,7 +28,7 @@ export function validateValue(type: IndicatorType, value: string): string | null
   }
 }
 
-const PLACEHOLDER: Record<IndicatorType, string> = { phone: 'Ví dụ: 0912 345 678', bank: 'Số tài khoản', url: 'Ví dụ: ten-mien.example/duong-dan' };
+const PLACEHOLDER: Record<IndicatorType, string> = { phone: 'Nhập số điện thoại, ví dụ 09x xxx xxxx', bank: 'Số tài khoản', url: 'Ví dụ: ten-mien.example/duong-dan' };
 
 export function TypePicker(props: { value: IndicatorType; onChange(t: IndicatorType): void }) {
   return (

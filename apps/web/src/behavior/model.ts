@@ -18,7 +18,7 @@ export interface BehaviorConfig {
   weights: Record<SignalCode, number>;
 }
 
-/** Initial values from backlog SM-057 / SM-054 AC4–AC5 (WARN 50, DANGER 80). Needs PO review (contract §9.7). */
+/** Backlog SM-057 / SM-054 AC4–AC5 (WARN 50, DANGER 80). Approved as-is by PO, spec E4 §7 D-057-1 (contract §9.7). */
 export const DEFAULT_BEHAVIOR_CONFIG: BehaviorConfig = {
   warn: 50,
   danger: 80,
@@ -82,6 +82,7 @@ export function baseSignals(callId: string, level: RiskLevel): CallSignal[] {
   return out;
 }
 
-/** Demo call scripts played from the control page (SM-049 AC5/AC6). Codes only, no transcript. */
-export const SCAM_SCRIPT: SignalCode[] = ['KW_AUTHORITY_THREAT', 'KW_SECRECY', 'KW_MONEY_TRANSFER_URGENT', 'KW_INSTALL_APP'];
+/** Demo call scripts played from the control page (SM-049 AC5/AC6). Codes only, no transcript.
+ *  Scam: 3 signals, WARN at the 2nd and DANGER at the 3rd (spec E4 D-057-2 dropped KW_INSTALL_APP). */
+export const SCAM_SCRIPT: SignalCode[] = ['KW_AUTHORITY_THREAT', 'KW_SECRECY', 'KW_MONEY_TRANSFER_URGENT'];
 export const HARMLESS_SCRIPT: SignalCode[] = ['LONG_CALL'];

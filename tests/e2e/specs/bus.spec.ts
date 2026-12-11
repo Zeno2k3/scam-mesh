@@ -7,6 +7,7 @@ import {
   W, X, RAW_RE, call, evCount, events, here, lookup, openWindow, report, resetAll, startApi, startStaticOnly, stats, waitEvent,
   type Srv,
 } from '../lib.ts';
+import { DEFAULT_AGENT_STEP_MS } from '../../../packages/core/src/agent.ts';
 
 const perf: Record<string, unknown> = {};
 
@@ -156,9 +157,16 @@ for (const mode of ['local', 'remote'] as const) {
       expect(Date.now() - t0).toBeLessThan(10_000);
       expect(await lookup(a, 'phone', X)).toMatchObject({ level: 'SUSPICIOUS', reportCount: '1-2' });
       expect(await a.evaluate(() => (window as any).__sm.bus.alerts())).toHaveLength(0);
-      await c.waitForTimeout(2500); // agent steps are 300ms in remote server, 2000ms in local
+      // Wait past the moment the cancelled run would have proposed: 3 more steps after step 1.
+      // Remote: tests/e2e/server.ts uses AGENT_STEP_MS (default 300 ms). Local: the harness bus uses
+      // DEFAULT_AGENT_STEP_MS from packages/core (3000 ms since E4), so 2.5 s proved nothing there.
+      const stepMs = mode === 'remote' ? Number(process.env.AGENT_STEP_MS ?? 300) : DEFAULT_AGENT_STEP_MS;
+      const mAfter = await evCount(c);
+      await c.waitForTimeout(3 * stepMs + 1500);
       const tr = await c.evaluate(() => (window as any).__sm.bus.trending());
       expect(tr.proposals, 'proposal must not appear after reset').toHaveLength(0);
+      const late = (await events(c)).slice(mAfter).filter((x) => x.e.type === 'agent.step' || (x.e.type === 'trending' && x.e.trending.proposals.length > 0));
+      expect(late, 'no step or proposal from the cancelled run').toEqual([]);
       // after reset, the same device can report again and alert again (seen/own caches cleared)
       const mb = await evCount(b);
       await report(a, 'phone', X);

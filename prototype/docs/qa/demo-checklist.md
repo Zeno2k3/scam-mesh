@@ -1,4 +1,4 @@
-# Demo checklist — E2 (SM-2) và E3 (SM-3)
+# Demo checklist — E2 (SM-2), E3 (SM-3) và E4 (SM-4)
 
 > Trạng thái: **v0.1 — 2026-12-09 — mới có kết quả tự chạy của người viết code** (Claude, theo yêu cầu của chủ dự án). Theo Definition of Done (plan v3.7), **Story chỉ Done khi người khác tác giả kiểm lại**: cột "QA độc lập" để trống cho tới khi có người làm. Không dùng bảng này như bằng chứng nghiệm thu.
 > Nguồn AC: [backlog.md](../product/backlog.md). Spec màn hình: [demo-screens.md](../design/demo-screens.md).
@@ -39,7 +39,7 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 | SM-047 AC1 | 5 thẻ sắp theo số báo cáo 24 giờ, 3 dấu hiệu, 3 hành động | ✅ | ⬜ | | ⬜ |
 | SM-047 AC2 | Báo cáo mới → số đếm tăng + sáng nổi bật ≤ 5 giây trên mọi máy | 🟡 | ⬜ | Thấy tăng 2 → 4 khi báo cáo; chưa đo riêng cho tab này | ⬜ |
 | SM-047 AC3 | Nhãn "Đang lan rộng" theo ngưỡng N | ⬜ | ⬜ | Ngưỡng `SPREADING_PER_HOUR = 5`, chưa PO chốt; seed hiện không vượt ngưỡng | ⬜ |
-| SM-047 (AI) | Thẻ AI tách riêng, có nhãn MÔ PHỎNG | 🟡 | ⬜ | Có code hiển thị; **chưa thử** vì nút chạy agent thuộc E5 | ⬜ |
+| SM-047 (AI) | Thẻ AI tách riêng, có nhãn MÔ PHỎNG | ✅ | ✅ | Thẻ ở đầu tab Hướng dẫn, tách khỏi 5 kịch bản; xem dòng SM-055 bên dưới | ✅ 11/12 ([e4-test-report](./e4-test-report.md)) |
 
 ## E2 — Khung điện thoại, cuộc gọi, cảnh báo ngoài app (SM-2)
 
@@ -62,7 +62,33 @@ Ký hiệu: ✅ đã chạy và đạt · 🟡 đạt một phần / chỉ kiể
 | SM-054B AC5 | `DANGER` → lớp phủ đỏ ≤ 2 giây sau tín hiệu | ✅ | ⬜ | Hiện ngay khi nhận tín hiệu (local) | ⬜ |
 | SM-054B AC6 | Kết thúc → thông báo "Báo cáo số này?" → form điền sẵn (người dùng tự gửi) | ✅ | | Điền sẵn loại; số phải nhập lại | ⬜ |
 | SM-054B AC7 | Kịch bản vô hại: không banner, không lớp phủ | ✅ | | Có test | ⬜ |
-| SM-057 AC4 | ≥ 6 ca test chấm điểm (3 lừa đảo, 3 vô hại) | ✅ | | 8 test ở `behavior/model.test.ts` | ⬜ |
+| SM-057 AC4 | ≥ 6 ca test chấm điểm (3 lừa đảo, 3 vô hại) | ✅ | | Test ở `behavior/model.test.ts` (đã siết vô hại về `OK`) | ✅ 11/12 |
+
+## E4 (SM-4) — AI trong demo: SM-057, SM-055, SM-056
+
+> **QA độc lập 11/12/2026** (agent tester, không phải tác giả code), trên app thật `apps/web/dist` + server thật `apps/api` (`DEMO_MODE=1`, nhịp agent 3000 ms), Chromium headless 960 × 1000. Chi tiết, số đo, bug: [e4-test-report.md](./e4-test-report.md). Tự động: `tests/e2e/specs/e4.spec.ts` (cần `pnpm --filter @scam-mesh/web build` trước). URL điều khiển: `?view=control` (`pnpm demo` và runbook nay in đúng URL này — BUG-E4-02 đã sửa).
+> **Kiểm lại 11/12 ~09:50** (QA độc lập): BUG-E4-01…06 **đóng**; tự chạy lại `e4.spec.ts` 11/11 pass (e2e toàn bộ 59/59, không còn `test.fail`). Chi tiết: mục "Kiểm lại 11/12 ~09:50" trong [e4-test-report.md](./e4-test-report.md). Còn mở: ngắt Wi-Fi thật + máy chiếu thật ở tổng duyệt 14:30.
+
+| AC | Kiểm gì | Local | Remote | Ghi chú | QA độc lập |
+|---|---|---|---|---|---|
+| SM-057 AC1 | SỐ-W → Nghe → tín hiệu 1 không gì; 2 → banner vàng; 3 → lớp đỏ ≤ 2 giây | ✅ 27 ms | ✅ 38–47 ms | Điểm 15/40/65/100 khớp bảng §3.3 (unit test) | ✅ 11/12 |
+| SM-057 AC2 | Lý do đúng câu, mạnh nhất trước; banner 2, lớp đỏ 3 | ✅ | ✅ | So nguyên văn trong e2e | ✅ 11/12 |
+| SM-057 AC3 | Vô hại: không banner, không lớp phủ, không hỏi báo cáo | ✅ | ✅ | | ✅ 11/12 |
+| SM-057 AC6 | Nhãn "Đánh giá hành vi (luật v0) · Tín hiệu cuộc gọi: mô phỏng" đọc được | ✅ | ✅ | Banner vàng, lớp đỏ, và lớp đỏ sau "giọng tổng hợp": nhãn trong khung, lớp đỏ không cần cuộn ở 960 × 1000 (BUG-E4-01 đã sửa; ca hồi quy trong e4) | ✅ 11/12 (kiểm lại 09:55) |
+| SM-057 AC7 | Số đã báo cáo không chấm điểm hành vi | 🟡 | | Chỉ đối chiếu code | ⬜ |
+| SM-057 AC8–AC9 | Kết thúc/Reset xóa tín hiệu; nút "(i/3)", "(i/1)" vô hiệu khi chưa gọi | ✅ | ✅ | | ✅ 11/12 |
+| SM-055 AC1 | 4 bước ≤ 20 giây; bấm đúp chỉ 1 lượt | ✅ 12,4 s | ✅ 12,4 s | Đếm sự kiện thật trên điện thoại: đúng 4 bước. Nhật ký điều khiển đúng thứ tự, 1 dòng/lượt (BUG-E4-04 đã sửa) | ✅ 11/12 |
+| SM-055 AC2 | 1 đề xuất, 6 bằng chứng `[MẪU GIẢ · BC-K0x]` đã che; N/K/M = 18 / 3 / 6 từ 6 thiết bị | ✅ | ✅ | Điện thoại không nhận bằng chứng | ✅ 11/12 |
+| SM-055 AC3 | Thẻ trên A và B ≤ 5 giây, "Kịch bản mới · AI đề xuất · chờ kiểm duyệt"; Duyệt → "✓ … đã kiểm duyệt" ≤ 5 giây; không popup | ✅ 43–83 ms / 97–132 ms | ✅ 58–75 ms / 88–117 ms | Cần mở sẵn tab **Hướng dẫn** trên 2 máy | ✅ 11/12 |
+| SM-055 AC4 | MÔ PHỎNG luôn thấy; Reset → mất trên mọi máy, chạy lại được; Reset giữa chừng không sinh đề xuất | ✅ | ✅ | Trang điều khiển: dải MÔ PHỎNG ghim đầu màn khi cuộn tới Duyệt (BUG-E4-06 đã sửa, kiểm bằng ảnh). Timeline vẫn cần cuộn ở 960 × 1000 | ✅ 11/12 |
+| SM-055 AC5 | Không request ngoài localhost, không API key | ✅ 0 `/api` | ✅ | Theo dõi mọi request trong Playwright. **Chưa ngắt Wi-Fi thật** — làm ở tổng duyệt 14:30 (`?mode=local`, Wi-Fi tắt, chạy cảnh 7–8) | 🟡 11/12 |
+| SM-055 AC6 | Mọi chuỗi đã redact, không `seed-k-` | ✅ | | Unit `core/agent.test.ts` | ✅ 11/12 |
+| SM-056 AC1 | "Giọng nói: có dấu hiệu tổng hợp (90%)" + chip MÔ PHỎNG ≤ 2 giây, trong lớp đỏ khi lớp đỏ mở | ✅ 16 ms | ✅ 16 ms | Chip 14 px (≈ 16 px trên màn), **cùng hàng** với chữ (BUG-E4-03 đã sửa); không đẩy nhãn luật v0 (BUG-E4-01 đã sửa) | ✅ 11/12 (kiểm lại 09:55) |
+| SM-056 AC2 | Chip không tắt được; điểm < 0,5 không hiện | ✅ | ✅ | Code + unit test | ✅ 11/12 |
+| SM-056 AC3 | Lý do "Giọng nói có dấu hiệu tổng hợp (mô phỏng)" vào lớp đỏ | ✅ | ✅ | | ✅ 11/12 |
+| SM-056 AC4 | Ghi chú kỹ thuật | ✅ | | [deepfake-detector.md](../architecture/deepfake-detector.md): interface, hướng thay mô hình thật, ứng viên kèm "cần kiểm chứng license + tiếng Việt" | ✅ 11/12 (đọc đối chiếu) |
+| SM-056 AC5 | Nút vô hiệu khi chưa gọi; bấm nhiều lần không cộng; Reset xóa; giọng nói một mình không cảnh báo | ✅ | ✅ | | ✅ 11/12 |
+| PII (E4) | `pnpm pii-scan` = 0 | ✅ | | Hit "x=1" là `var min = Infinity` của thư viện jsQR đã minify — needle sửa thành khớp tham số truy vấn (xem báo cáo) | ✅ 11/12 |
 
 ## Số đo (người viết code, headless Chrome trên 1 laptop)
 
