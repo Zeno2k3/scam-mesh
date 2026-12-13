@@ -2,13 +2,14 @@
 import {
   approve, assertSlot, BusError, DEFAULT_AGENT_STEP_MS, incomingCall, isStoreState, isValidDeviceId, lookup, parseSignal, playAgent, prepare,
   prepareReport, propose, recentAlerts, report, seedState, simulatedReport, trending, webCryptoHasher,
-  type Alert, type BusEvent, type Device, type DemoControls, type Prepared, type ReportInput, type ReportResult,
-  type ScenarioId, type SignalBus, type StoreState,
+  type Alert, type BusEvent, type Device, type DemoControls, type PreparedReport, type ReportInput, type ReportResult,
+  type SignalBus, type StoreState,
 } from '@scam-mesh/core';
 import { Emitter } from './emitter.ts';
+import { DEMO_FIXTURES } from './fixtures.ts';
 
 /** Ships in the bundle on purpose: local-mode hashing only illustrates anonymisation. */
-const ILLUSTRATIVE_PEPPER = 'scam-mesh-local-demo-not-a-secret';
+export const ILLUSTRATIVE_PEPPER = 'scam-mesh-local-demo-not-a-secret';
 const STATE_KEY = 'sm.state';
 const CHANNEL = 'sm.bus';
 const HEARTBEAT_MS = 2000;
@@ -65,7 +66,7 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
     // localStorage writes of another window can become visible late; a newer revision from the channel wins.
     if (newest && newest.rev > (stored ? revOf(stored) : -1)) return structuredClone(newest.state) as Versioned;
     if (stored) return stored;
-    const state: Versioned = await seedState(hasher);
+    const state: Versioned = await seedState(DEMO_FIXTURES);
     storage.setItem(STATE_KEY, JSON.stringify(state));
     return state;
   }
@@ -145,7 +146,7 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
   }, HEARTBEAT_MS);
   queueMicrotask(refreshPresence);
 
-  async function submit(input: Prepared & { scenarioId: ScenarioId }, reporterId: string): Promise<ReportResult> {
+  async function submit(input: PreparedReport, reporterId: string): Promise<ReportResult> {
     const outcome = await update((state) => report(state, input, reporterId));
     let notifiedDevices = 0;
     if (outcome.alert) {
@@ -162,17 +163,17 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
   const demo: DemoControls = {
     async reset() {
       const generation = (await load()).generation + 1;
-      const fresh = await seedState(hasher, generation);
+      const fresh = await seedState(DEMO_FIXTURES, generation);
       await update((state) => Object.assign(state, fresh));
       send({ type: 'reset' });
     },
     async simulateReport(key) {
-      const { input, deviceId } = await simulatedReport(hasher, key);
+      const { input, deviceId } = await simulatedReport(DEMO_FIXTURES, key);
       return submit(input, deviceId);
     },
     async call(targetSlot, caller) {
       assertSlot(targetSlot);
-      const call = await incomingCall(await load(), hasher, caller);
+      const call = await incomingCall(await load(), DEMO_FIXTURES, caller);
       send({ type: 'call.incoming', call }, targetSlot);
       return { callId: call.callId };
     },
@@ -184,7 +185,7 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
       if (cancelAgent) return;
       const { generation } = await load();
       if (cancelAgent) return;
-      cancelAgent = playAgent(
+      const cancel = playAgent(
         options.agentStepMs ?? DEFAULT_AGENT_STEP_MS,
         (step) => send({ type: 'agent.step', step }),
         () => {
@@ -193,11 +194,14 @@ export function createLocalSignalBus(device: Device, options: LocalBusOptions = 
             propose(state);
             return trending(state);
           }).then((next) => {
+            // a reset may have cancelled this run and a new one may already hold the handle
+            if (cancelAgent !== cancel) return;
             cancelAgent = null;
             if (next) send({ type: 'trending', trending: next });
           });
         },
       );
+      cancelAgent = cancel;
     },
     async approveProposal(id) {
       const next = await update((state) => {

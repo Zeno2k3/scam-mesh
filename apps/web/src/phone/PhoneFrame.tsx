@@ -11,6 +11,8 @@ export function PhoneFrame(props: {
   trayOpen: boolean;
   onToggleTray(): void;
   onHome(): void;
+  onBack(): void;
+  onRecents(): void;
   /** Green "return to call" pill in the status bar while a call runs in the background. */
   /** light = white status text (dark screens), dark = black (light screens). */
   tone: 'light' | 'dark';
@@ -30,7 +32,8 @@ export function PhoneFrame(props: {
         <div style={{ width: FRAME_W, height: FRAME_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="flex flex-col items-center">
           <div className="h-8 pt-1 text-lg font-semibold text-slate-200">{props.label ?? '\u00a0'}</div>
           <div className="relative h-[820px] w-[390px] overflow-hidden rounded-[52px] border-[10px] border-neutral-800 bg-black shadow-2xl">
-            <div className="relative h-full w-full overflow-hidden rounded-[42px] bg-white text-slate-900">
+            <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[42px] bg-white text-slate-900">
+              <div className="relative min-h-0 flex-1 overflow-hidden">
               {props.children}
               {/* Status bar: sits above everything but heads-up/tray */}
               <button
@@ -59,14 +62,12 @@ export function PhoneFrame(props: {
                 </span>
               </button>
               <div className="pointer-events-none absolute left-1/2 top-2 z-[36] h-6 w-6 -translate-x-1/2 rounded-full bg-black" aria-hidden />
-              <button
-                type="button"
-                aria-label="Màn hình chính"
-                onClick={props.onHome}
-                className="absolute inset-x-0 bottom-0 z-[45] flex h-7 items-center justify-center"
-              >
-                <span className={`h-1.5 w-36 rounded-full ${props.tone === 'light' ? 'bg-white/70' : 'bg-slate-800/70'}`} />
-              </button>
+              </div>
+              <nav aria-label="Phím điều hướng hệ thống" className="grid h-12 shrink-0 grid-cols-3 bg-black text-white">
+                <button type="button" aria-label="Đa nhiệm" onClick={props.onRecents} className="flex items-center justify-center text-xl tracking-widest">|||</button>
+                <button type="button" aria-label="Màn hình chính" onClick={props.onHome} className="flex items-center justify-center text-2xl">○</button>
+                <button type="button" aria-label="Quay lại" onClick={props.onBack} className="flex items-center justify-center text-3xl">‹</button>
+              </nav>
             </div>
           </div>
           <div className="pt-1.5 text-sm text-slate-400">Giả lập điện thoại trên web</div>

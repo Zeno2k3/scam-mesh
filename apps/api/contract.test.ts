@@ -24,7 +24,7 @@ interface Harness {
 const phone = (slot: string): Device => ({ deviceId: `device-${slot}-0001`, slot, role: 'phone' });
 const control: Device = { deviceId: 'device-control-0001', slot: 'ctl', role: 'control' };
 
-function localHarness(): Harness {
+function localHarness(agentStepMs = 20): Harness {
   const data = new Map<string, string>();
   const channelName = `sm.test.${Math.random()}`;
   const tap = new BroadcastChannel(channelName);
@@ -32,14 +32,14 @@ function localHarness(): Harness {
   tap.onmessage = (e: MessageEvent) => messages.push(e.data);
   const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
   return {
-    make: (device) => createLocalSignalBus(device, { storage, channelName, agentStepMs: 20 }),
+    make: (device) => createLocalSignalBus(device, { storage, channelName, agentStepMs }),
     dump: () => JSON.stringify([[...data], messages]),
     teardown: async () => tap.close(),
   };
 }
 
-async function remoteHarness(): Promise<Harness> {
-  const app = await buildApp({ pepper: 'test-pepper', demoMode: true, agentStepMs: 20 });
+async function remoteHarness(agentStepMs = 20): Promise<Harness> {
+  const app = await buildApp({ pepper: 'test-pepper', demoMode: true, agentStepMs });
   const baseUrl = await app.listen({ port: 0, host: '127.0.0.1' });
   return {
     make: (device) => createRemoteSignalBus(device, { baseUrl, retryMs: 50 }),
@@ -54,8 +54,8 @@ const waitFor = (check: () => void) => vi.waitFor(check, { timeout: 5000, interv
 const settle = () => new Promise((r) => setTimeout(r, 150));
 
 describe.each([
-  ['LocalSignalBus', async () => localHarness()],
-  ['RemoteSignalBus', remoteHarness],
+  ['LocalSignalBus', async (agentStepMs?: number) => localHarness(agentStepMs)],
+  ['RemoteSignalBus', (agentStepMs?: number) => remoteHarness(agentStepMs)],
 ])('contract: %s', (_name, createHarness) => {
   let harness: Harness;
   let probes: Probe[] = [];
@@ -69,8 +69,8 @@ describe.each([
     return probe;
   }
 
-  async function room() {
-    harness = await createHarness();
+  async function room(agentStepMs?: number) {
+    harness = await createHarness(agentStepMs);
     const a = open(phone('A'));
     const b = open(phone('B'));
     const c = open(control);
@@ -170,6 +170,41 @@ describe.each([
     await c.bus.demo.approveProposal(proposal.id);
     await waitFor(() => expect(ofType(b, 'trending').at(-1)?.trending.proposals[0]?.status).toBe('APPROVED'));
     expect(ofType(b, 'alert')).toEqual([]);
+  });
+
+  it('reset during a run cancels the agent and clears proposals on every device; a new run then works', async () => {
+    const { a, b, c } = await room(150);
+    await c.bus.demo.runAgent();
+    await waitFor(() => expect(ofType(c, 'agent.step')).toHaveLength(1));
+    await c.bus.demo.runAgent(); // a second press while running is ignored
+    await c.bus.demo.reset();
+    await waitFor(() => {
+      for (const p of [a, b, c]) expect(ofType(p, 'reset')).toHaveLength(1);
+    });
+    const afterReset = (p: Probe) => p.events.slice(p.events.findIndex((e) => e.type === 'reset') + 1);
+    await new Promise((r) => setTimeout(r, 150 * 5));
+    for (const p of [a, b, c]) {
+      expect(afterReset(p).filter((e) => e.type === 'agent.step' || e.type === 'trending')).toEqual([]);
+      expect((await p.bus.trending()).proposals).toEqual([]);
+    }
+    expect(ofType(c, 'agent.step').map((e) => e.step.step)).toEqual([1]);
+
+    await c.bus.demo.runAgent();
+    await waitFor(() => expect(ofType(a, 'trending').at(-1)?.trending.proposals[0]?.status).toBe('AI_PROPOSED'));
+    expect(afterReset(c).filter((e) => e.type === 'agent.step').map((e) => (e as Extract<BusEvent, { type: 'agent.step' }>).step.step)).toEqual([1, 2, 3, 4]);
+    expect(ofType(b, 'alert')).toEqual([]);
+  });
+
+  it('reset after approval removes the approved proposal everywhere', async () => {
+    const { a, b, c } = await room();
+    await c.bus.demo.runAgent();
+    await waitFor(() => expect(ofType(b, 'trending').at(-1)?.trending.proposals[0]?.status).toBe('AI_PROPOSED'));
+    await c.bus.demo.approveProposal('proposal-tax-refund');
+    await waitFor(() => expect(ofType(a, 'trending').at(-1)?.trending.proposals[0]?.status).toBe('APPROVED'));
+    await c.bus.demo.reset();
+    await waitFor(() => expect(ofType(a, 'reset')).toHaveLength(1));
+    for (const p of [a, b, c]) expect((await p.bus.trending()).proposals).toEqual([]);
+    await expect(c.bus.demo.approveProposal('proposal-tax-refund')).rejects.toMatchObject({ code: 'INVALID_INPUT', field: 'id' });
   });
 
   it('simulates a community report and resets to the seed', async () => {

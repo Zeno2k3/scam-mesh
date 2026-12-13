@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   countRange, crossesAlert, lookup, maskIndicator, normalizeIndicator, prepare, prepareReport, redact,
-  report, score, seedState, webCryptoHasher,
+  report, score, seedState, demoFixtures, trending, webCryptoHasher,
 } from './index.ts';
 
 const hasher = webCryptoHasher('test-pepper');
@@ -80,7 +80,7 @@ describe('score (SM-045)', () => {
     expect([crossesAlert(2, 3), crossesAlert(3, 4), crossesAlert(0, 1)]).toEqual([true, false, false]);
   });
   it('alerts once, on the third independent device, and stores no raw data', async () => {
-    const state = await seedState(hasher);
+    const state = await seedState(await demoFixtures(hasher));
     const x = await prepareReport(hasher, { type: 'phone', value: '0900 000 001', scenarioId: 'IMPERSONATE_POLICE', description: 'secret 0900000009' });
     expect(lookup(state, x).level).toBe('SUSPICIOUS');
     expect(report(state, x, 'device-aaaa').alert).toBeDefined();
@@ -88,8 +88,11 @@ describe('score (SM-045)', () => {
     expect(report(state, x, 'device-bbbb').alert).toBeUndefined();
     expect(state.alerts).toHaveLength(1);
     expect(JSON.stringify(state)).not.toMatch(/900000001|900 000 001|secret/);
+    const scenariosBefore = trending(state).scenarios;
     const first = report(state, { ...(await prepare(hasher, 'bank', '12345678')), scenarioId: 'OTHER' }, 'device-aaaa');
     expect(first).toMatchObject({ result: { level: 'SUSPICIOUS' } });
-    expect(first.trending).toBeUndefined();
+    // Statistics change on every accepted report, so the outcome carries them; the scenario trend itself stays untouched.
+    expect(first.trending?.stats?.totals.indicators).toBe(Object.keys(state.indicators).length);
+    expect(first.trending?.scenarios).toEqual(scenariosBefore);
   });
 });

@@ -5,5 +5,6 @@ export * from './redact.ts';
 export * from './hmac.ts';
 export * from './score.ts';
 export * from './seed.ts';
+export * from './demo-fixtures.ts';
 export * from './agent.ts';
 export * from './store.ts';

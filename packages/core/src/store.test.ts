@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BusError, isStoreState, isValidDeviceId, lookup, report, seedState, type Hasher, type StoreState } from './index.ts';
+import { BusError, isStoreState, isValidDeviceId, lookup, report, seedState, demoFixtures, type Hasher, type StoreState } from './index.ts';
 
 const hasher: Hasher = async (type, v) => `${type}:${v}`;
 const prepared = { type: 'phone' as const, hash: 'h1', masked: '09x xxx x001' };
@@ -35,7 +35,7 @@ describe('report with hostile device ids (BUG-002)', () => {
 
 describe('isStoreState (BUG-003)', () => {
   it('accepts a seeded state, also after a JSON round trip', async () => {
-    const seeded = await seedState(hasher);
+    const seeded = await seedState(await demoFixtures(hasher));
     expect(isStoreState(seeded)).toBe(true);
     expect(isStoreState(JSON.parse(JSON.stringify(seeded)))).toBe(true);
   });

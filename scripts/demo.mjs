@@ -66,10 +66,10 @@ console.log(`
 [demo] ready (DEMO_MODE=1, bound to 127.0.0.1 only)
   Phone A  (local)  : ${base}/?device=A
   Phone B  (local)  : ${base}/?device=B
-  Control  (local)  : ${base}/?role=control
+  Control  (local)  : ${base}/?view=control
   Phone A  (remote) : ${base}/?device=A&mode=remote
   Phone B  (remote) : ${base}/?device=B&mode=remote
-  Control  (remote) : ${base}/?role=control&mode=remote
+  Control  (remote) : ${base}/?view=control&mode=remote
   Reset             : curl -X POST ${base}/api/demo/reset
 Ctrl+C to stop.
 `);
